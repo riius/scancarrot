@@ -460,7 +460,12 @@ async function stripe(env, path, params, method = 'POST') {
     body: method === 'POST' ? new URLSearchParams(params) : undefined
   });
   const data = await r.json();
-  if (!r.ok) { console.error('Stripe', r.status, JSON.stringify(data)); fail(502, 'Payment provider error. Please try again.'); }
+  if (!r.ok) {
+    console.error('Stripe', r.status, JSON.stringify(data));
+    const e = data.error || {};
+    if (r.status === 401 || e.type === 'authentication_error') fail(502, 'Payments are not set up correctly yet: Stripe rejected the secret key (it should start with sk_test_ or sk_live_).');
+    fail(502, 'Payment provider error' + (e.message ? ': ' + String(e.message).slice(0, 200) : '. Please try again.'));
+  }
   return data;
 }
 
