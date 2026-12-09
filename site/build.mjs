@@ -142,7 +142,7 @@ function footer(page) {
       <nav aria-label="Guides"><p class="foothead">Guides</p><ul>${GUIDES.map(g => `<li><a href="${href(page, g.slug)}"${g.slug === page ? ' aria-current="page"' : ''}>${esc(g.nav)}</a></li>`).join('')}</ul></nav>
       <nav aria-label="Company"><p class="foothead">Company</p><ul><li><a href="${href(page, 'pledge')}">Forever Pledge</a></li><li><a href="${href(page, '#pricing')}">Pricing</a></li><li><a href="${href(page, '#faq')}">Questions</a></li><li><a href="${href(page, '#dashboard')}">Your dashboard</a></li>${ARTIFACT ? '' : `<li><a href="${page === '404' ? '/report' : '../'.repeat(page.split('/').length - 1) + 'report'}">Report a suspicious code</a></li>`}</ul></nav>
     </div>
-    <p class="mute small legal">© <span id="yr">2026</span> ${esc(NAME)}. Recurring charges: $0.00.</p>
+    <p class="mute small legal">© <span id="yr">2026</span> ${esc(NAME)}. No subscriptions, ever.</p>
   </div>
 </footer>`;
 }
