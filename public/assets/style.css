@@ -460,7 +460,16 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 @media(max-width:600px){.withcarrot{grid-template-columns:minmax(0,1fr) 112px}.mascot{width:112px}}
 .footmark{display:flex;align-items:flex-end;gap:clamp(4px,.7vw,12px)}
 .footmark .wordmark{flex:none}
-.footcarrot{flex:none;width:clamp(96px,10.5vw,158px);margin-bottom:clamp(22px,3vw,42px)}
+.footcarrot{flex:none;position:relative;width:clamp(96px,10.5vw,158px);margin-bottom:clamp(22px,3vw,42px)}
+.fqs{position:absolute;inset:0;pointer-events:none}
+.fq{position:absolute;left:var(--x);top:var(--y);width:var(--s);aspect-ratio:1;display:block;background:#fff;border-radius:9px;padding:5%;box-shadow:0 10px 24px -10px rgba(0,0,0,.55);pointer-events:auto;
+  transform:translate3d(calc(var(--mx,0) * var(--d) * 1px),calc(var(--my,0) * var(--d) * 1px),0) rotate(var(--r));
+  animation:fqfloat var(--t) ease-in-out var(--dl) infinite alternate;transition:scale var(--t2) var(--ease)}
+.fq svg{display:block;width:100%;height:100%}
+.fq:hover{scale:1.12}
+.fcb{position:relative;transform:translate3d(calc(var(--mx,0) * 8px),calc(var(--my,0) * 6px),0) rotate(calc(var(--mx,0) * 4deg))}
+@keyframes fqfloat{from{translate:0 4px}to{translate:0 -9px}}
+@media(prefers-reduced-motion:reduce){.fq{animation:none}.fq:hover{scale:1}}
 .footcarrot .carrot-shadow{display:none}
-@media(max-width:600px){.footmark{flex-direction:column;align-items:flex-start;gap:0}.footcarrot{width:128px;margin:-8px 0 16px}}
+@media(max-width:600px){.footmark{flex-direction:column;align-items:flex-start;gap:0}.footcarrot{width:112px;margin:46px 0 64px 60px}.fq{border-radius:6px}}
 .nfcarrot{position:absolute;right:-18%;bottom:-8%;width:42%}
