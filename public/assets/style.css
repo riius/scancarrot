@@ -452,7 +452,7 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 .carrot-body{transform-box:view-box;transform-origin:-107px 152px;animation:sway 4.6s ease-in-out infinite alternate}
 .carrot-leaves{transform-box:fill-box;transform-origin:50% 100%;animation:leaves 2.3s ease-in-out infinite alternate}
 .carrot-eye{transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite}
-.mascot:hover .carrot-body{animation:hop .6s var(--ease)}
+.mascot .fcb{transform:none}
 @keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 @keyframes leaves{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.12)}}
