@@ -469,7 +469,10 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 .fq:hover{scale:1.12}
 .fcb{position:relative;transform:translate3d(calc(var(--mx,0) * 8px),calc(var(--my,0) * 6px),0) rotate(calc(var(--mx,0) * 4deg))}
 @keyframes fqfloat{from{translate:0 4px}to{translate:0 -9px}}
-@media(prefers-reduced-motion:reduce){.fq{animation:none}.fq:hover{scale:1}}
+.fqline{animation:fqscan 2.2s ease-in-out infinite alternate;transform-box:fill-box}
+.fq:nth-child(2) .fqline{animation-delay:-1.1s}
+@keyframes fqscan{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){.fq,.fqline{animation:none}.fq:hover{scale:1}}
 .footcarrot .carrot-shadow{display:none}
 @media(max-width:600px){.footmark{flex-direction:column;align-items:flex-start;gap:0}.footcarrot{width:112px;margin:46px 0 64px 60px}.fq{border-radius:6px}}
 .nfcarrot{position:absolute;right:-18%;bottom:-8%;width:42%}

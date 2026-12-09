@@ -122,13 +122,8 @@ function nav(page) {
 }
 
 
-// Floating QR tiles around the footer carrot. Real codes (they scan to the site), decorative only.
-function qrTile(text) {
-  const q = qrcode(0, 'L'); q.addData(text); q.make();
-  const n = q.getModuleCount(); let d = '';
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
-  return `<svg viewBox="-1 -1 ${n + 2} ${n + 2}" xmlns="http://www.w3.org/2000/svg"><path d="${d}" fill="#111214"/></svg>`;
-}
+// Floating scan icons around the big carrots: the viewfinder corners and sweeping line from "How it works" step 2.
+const SCAN_ICON = `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M6 14V9a3 3 0 0 1 3-3h5M26 6h5a3 3 0 0 1 3 3v5M34 26v5a3 3 0 0 1-3 3h-5M14 34H9a3 3 0 0 1-3-3v-5" fill="none" stroke="#ff5a36" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect class="fqline" x="10" y="19" width="20" height="2.4" rx="1.2" fill="#ff5a36"/></svg>`;
 // left, top, size (as % of the carrot box), rotation, mouse depth, float time, delay
 const FQ_FOOT = [
   ['-34%', '-12%', '32%', '-12deg', -22, '3.2s', '0s'],
@@ -139,7 +134,7 @@ const FQ_HERO = [
   ['-6%', '68%', '28%', '-11deg', -24, '3.3s', '-2.1s']
 ];
 function floatingQrs(set, tag) {
-  return `<div class="fqs">${set.map(([x, y, sz, r, dp, t, dl], i) => `<span class="fq" style="--x:${x};--y:${y};--s:${sz};--r:${r};--d:${dp};--t:${t};--dl:${dl}">${qrTile(BASE + '/?q=' + tag + i)}</span>`).join('')}</div>`;
+  return `<div class="fqs">${set.map(([x, y, sz, r, dp, t, dl], i) => `<span class="fq" style="--x:${x};--y:${y};--s:${sz};--r:${r};--d:${dp};--t:${t};--dl:${dl}">${SCAN_ICON}</span>`).join('')}</div>`;
 }
 
 function footer(page) {
