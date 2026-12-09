@@ -74,14 +74,14 @@ export function carrotGroup(p = 'ca', { outline = true, detail = true } = {}) {
 
 // ---- Logo mark: an original flat, geometric half carrot. Two colours, no detail:
 // rounded shoulders tapering to a straight cut, with three rounded leaves fanning from the top.
-const HALF_BODY = 'M-42 -18C-42 -32 -26 -36 0 -36C26 -36 42 -32 42 -18C42 0 32 16 24 24Q22 27 18 27H-18Q-22 27 -24 24C-32 16 -42 0 -42 -18Z';
+const HALF_BODY = 'M-31 -22C-31 -33 -18 -37 0 -37C18 -37 31 -33 31 -22C31 -2 20 20 12 32Q10 35 6 35H-6Q-10 35 -12 32C-20 20 -31 -2 -31 -22Z';
 export const LOGO_GREEN = '#2f8f3e';
 export function halfCarrot(p = 'hc') {
-  const leaf3 = (a, len) => `<path d="M0 -34V${-34 - len}" transform="rotate(${a} 0 -34)" stroke="${LOGO_GREEN}" stroke-width="11" stroke-linecap="round"/>`;
-  return `<g>${leaf3(-42, 17)}${leaf3(42, 17)}${leaf3(0, 22)}<path d="${HALF_BODY}" fill="${C.body}"/></g>`;
+  const leaf3 = (a, len) => `<path d="M0 -35V${-35 - len}" transform="rotate(${a} 0 -35)" stroke="${LOGO_GREEN}" stroke-width="10" stroke-linecap="round"/>`;
+  return `<g>${leaf3(-40, 16)}${leaf3(40, 16)}${leaf3(0, 21)}<path d="${HALF_BODY}" fill="${C.body}"/></g>`;
 }
 const VB = '-188 -269 367 499'; // tight bounds of the drawn sticker (measured), so small logos use all their space
-const VB_HALF = '-45 -59 90 89';
+const VB_HALF = '-34 -59 68 97';
 // the logo mark (header, favicon, logo kit) is the flat half carrot
 export function mark(p = 'cm') {
   return `<svg viewBox="${VB_HALF}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${halfCarrot(p)}</svg>`;
