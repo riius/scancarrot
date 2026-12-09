@@ -19,23 +19,24 @@
     const el = document.getElementById(url.hash.slice(1)); if (!el || el.closest('[hidden]')) return;
     e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }); history.pushState(null, '', url.hash);
   });
-  // Footer carrot: the floating QR codes drift with the pointer (one short rAF loop, only while easing).
-  const fm = document.querySelector('.footmark'), ft = document.querySelector('.foot'), fc = document.querySelector('.footcarrot');
-  if (fm && ft && fc && !reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  // Big carrots (hero and footer): their floating QR codes drift with the pointer over the section
+  // (one short rAF loop per carrot, running only while it eases).
+  if (!reduce && matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelectorAll('.fqhost').forEach(host => {
+    const area = host.closest('section, footer') || host.parentElement;
     let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
     const clamp = v => Math.max(-1, Math.min(1, v));
     const tick = () => {
       cx += (tx - cx) * 0.09; cy += (ty - cy) * 0.09;
-      fm.style.setProperty('--mx', cx.toFixed(3)); fm.style.setProperty('--my', cy.toFixed(3));
+      host.style.setProperty('--mx', cx.toFixed(3)); host.style.setProperty('--my', cy.toFixed(3));
       raf = Math.abs(tx - cx) + Math.abs(ty - cy) > 0.002 ? requestAnimationFrame(tick) : 0;
     };
     const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
-    ft.addEventListener('pointermove', e => {
-      const r = fc.getBoundingClientRect();
+    area.addEventListener('pointermove', e => {
+      const r = host.getBoundingClientRect();
       tx = clamp((e.clientX - (r.left + r.width / 2)) / 420); ty = clamp((e.clientY - (r.top + r.height / 2)) / 260); go();
     });
-    ft.addEventListener('pointerleave', () => { tx = 0; ty = 0; go(); });
-  }
+    area.addEventListener('pointerleave', () => { tx = 0; ty = 0; go(); });
+  });
   if (reduce || !('IntersectionObserver' in window)) { document.documentElement.classList.remove('js'); return; }
   const groups = new Map();
   els.forEach(el => { el.classList.add('rv'); const p = el.parentElement; const i = groups.get(p) || 0; groups.set(p, i + 1); el.style.transitionDelay = Math.min(i, 6) * 45 + 'ms'; });

@@ -129,23 +129,23 @@ function qrTile(text) {
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
   return `<svg viewBox="-1 -1 ${n + 2} ${n + 2}" xmlns="http://www.w3.org/2000/svg"><path d="${d}" fill="#111214"/></svg>`;
 }
-const FQ = [
-  // left, top, size (as % of the carrot box), rotation, mouse depth, float time, delay
-  ['-34%', '-14%', '32%', '-12deg', -22, '3.2s', '0s'],
-  ['96%', '-2%', '30%', '10deg', 26, '3.8s', '-1.1s'],
-  ['116%', '42%', '24%', '8deg', 16, '4.2s', '-2s'],
-  ['74%', '84%', '36%', '-8deg', -30, '3.5s', '-.6s'],
-  ['40%', '-24%', '22%', '-5deg', 34, '4.6s', '-1.7s'],
-  ['8%', '98%', '22%', '14deg', -14, '3.9s', '-2.6s']
+// left, top, size (as % of the carrot box), rotation, mouse depth, float time, delay
+const FQ_FOOT = [
+  ['-34%', '-12%', '32%', '-12deg', -22, '3.2s', '0s'],
+  ['76%', '82%', '36%', '9deg', 28, '3.7s', '-1.4s']
 ];
-function floatingQrs() {
-  return `<div class="fqs">${FQ.map(([x, y, sz, r, dp, t, dl], i) => `<span class="fq" style="--x:${x};--y:${y};--s:${sz};--r:${r};--d:${dp};--t:${t};--dl:${dl}">${qrTile(BASE + (i ? '/?q=' + i : ''))}</span>`).join('')}</div>`;
+const FQ_HERO = [
+  ['78%', '4%', '26%', '10deg', 26, '3.6s', '-.8s'],
+  ['-6%', '68%', '28%', '-11deg', -24, '3.3s', '-2.1s']
+];
+function floatingQrs(set, tag) {
+  return `<div class="fqs">${set.map(([x, y, sz, r, dp, t, dl], i) => `<span class="fq" style="--x:${x};--y:${y};--s:${sz};--r:${r};--d:${dp};--t:${t};--dl:${dl}">${qrTile(BASE + '/?q=' + tag + i)}</span>`).join('')}</div>`;
 }
 
 function footer(page) {
   return `<footer class="foot">
   <div class="wrap">
-    <div class="footmark"><p class="wordmark" aria-hidden="true">Print once.</p><div class="footcarrot" aria-hidden="true">${floatingQrs()}<div class="fcb">${mascot('fc')}</div></div></div>
+    <div class="footmark"><p class="wordmark" aria-hidden="true">Print once.</p><div class="footcarrot fqhost" aria-hidden="true">${floatingQrs(FQ_FOOT, 'f')}<div class="fcb">${mascot('fc')}</div></div></div>
     <div class="footcols">
       <div><p class="foothead">${esc(NAME)}</p><p class="mute">QR codes for small businesses. Static codes are free. Dynamic codes are bought once and never switched off.</p></div>
       <nav aria-label="Guides"><p class="foothead">Guides</p><ul>${GUIDES.map(g => `<li><a href="${href(page, g.slug)}"${g.slug === page ? ' aria-current="page"' : ''}>${esc(g.nav)}</a></li>`).join('')}</ul></nav>
@@ -240,7 +240,7 @@ function home() {
     <div class="herotext">
       <h1 id="heroTitle">QR codes you pay for once. Never switched off.</h1>
       <div class="herolede withcarrot">
-        <div class="mascot" aria-hidden="true">${mascot('hc')}</div>
+        <div class="mascot fqhost" aria-hidden="true">${floatingQrs(FQ_HERO, 'h')}<div class="fcb">${mascot('hc')}</div></div>
         <p>Static codes are free and unlimited. Dynamic codes, the kind you can edit and track, come in packs: <b id="fromPrice">${main.credits} for ${money(main.price)}</b>, paid once. Your first one is free.</p>
       </div>
     </div>

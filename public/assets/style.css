@@ -447,7 +447,7 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 /* the carrot */
 .withcarrot{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:end}
 .withcarrot p{grid-column:1;grid-row:1}
-.mascot{grid-column:2;grid-row:1;width:210px;margin-bottom:-6px;cursor:default}
+.mascot{position:relative;grid-column:2;grid-row:1;width:210px;margin-bottom:-6px;cursor:default}
 .carrot{display:block;width:100%;height:auto;overflow:visible}
 .carrot-body{transform-box:view-box;transform-origin:-107px 152px;animation:sway 4.6s ease-in-out infinite alternate}
 .carrot-leaves{transform-box:fill-box;transform-origin:50% 100%;animation:leaves 2.3s ease-in-out infinite alternate}
