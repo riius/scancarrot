@@ -72,24 +72,16 @@ export function carrotGroup(p = 'ca', { outline = true, detail = true } = {}) {
 }
 
 
-// ---- Logo mark: an original flat half carrot (top half, sliced straight across, cut face showing its rings) ----
-const HALF_BODY = 'M-48 -48C-48 -76 -26 -88 0 -88C26 -88 48 -76 48 -48C48 -22 42 2 35 22L-35 22C-42 2 -48 -22 -48 -48Z';
+// ---- Logo mark: an original flat, geometric half carrot. Two colours, no detail:
+// rounded shoulders tapering to a straight cut, with three rounded leaves fanning from the top.
+const HALF_BODY = 'M-42 -22C-42 -38 -26 -42 0 -42C26 -42 42 -38 42 -22C42 2 30 26 22 38Q20 41 16 41H-16Q-20 41 -22 38C-30 26 -42 2 -42 -22Z';
+export const LOGO_GREEN = '#2f8f3e';
 export function halfCarrot(p = 'hc') {
-  const id = `${p}-hb`;
-  const lv = [[-8, -82, -42, 58, 25, C.leafMid], [8, -82, 40, 56, 25, C.leafMid], [0, -86, -2, 68, 28, C.leaf]];
-  const leaves = lv.map(([x, y, a, L, W, col]) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 6V-8" stroke="${C.leafDark}" stroke-width="7" stroke-linecap="round"/><g transform="translate(0 -8)"><path d="${leaf(L, W)}" fill="${col}"/></g></g>`).join('');
-  return `<g transform="rotate(-16)">${leaves}
-<defs><clipPath id="${id}"><path d="${HALF_BODY}"/></clipPath></defs>
-<path d="${HALF_BODY}" fill="${C.body}"/>
-<g clip-path="url(#${id})"><path d="M18 -98C36 -70 36 -16 28 32L70 32L70 -98Z" fill="${C.shade}"/>
-<g stroke="${C.ridge}" stroke-width="6" stroke-linecap="round"><path d="M52 -44L30 -40"/><path d="M50 -8L28 -5"/><path d="M-52 -26L-36 -23" opacity=".7"/></g></g>
-<ellipse cx="0" cy="22" rx="35" ry="11.5" fill="#ffb27a"/>
-<ellipse cx="0" cy="22" rx="19" ry="6" fill="none" stroke="${C.body}" stroke-width="3.5"/>
-<ellipse cx="0" cy="22" rx="6" ry="2" fill="${C.body}"/></g>`;
+  const leaf3 = (a, len) => `<path d="M0 -40V${-40 - len}" transform="rotate(${a} 0 -40)" stroke="${LOGO_GREEN}" stroke-width="11" stroke-linecap="round"/>`;
+  return `<g>${leaf3(-40, 24)}${leaf3(40, 24)}${leaf3(0, 30)}<path d="${HALF_BODY}" fill="${C.body}"/></g>`;
 }
-
 const VB = '-188 -269 367 499'; // tight bounds of the drawn sticker (measured), so small logos use all their space
-const VB_HALF = '-115 -180 195 235';
+const VB_HALF = '-46 -74 92 119';
 // the logo mark (header, favicon, logo kit) is the flat half carrot
 export function mark(p = 'cm') {
   return `<svg viewBox="${VB_HALF}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${halfCarrot(p)}</svg>`;

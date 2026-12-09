@@ -71,7 +71,7 @@ code{font-family:var(--mono);font-size:.84em;background:var(--sheet);border:1px 
 .demobar{background:#fff7e2;color:var(--warn);font-size:14px;text-align:center;padding:9px 16px;border-bottom:1px solid #f3e0b0}
 .nav{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:24px;padding:14px max(4vw,16px);background:rgba(241,242,244,.86);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px)}
 .brand{display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font:800 20px var(--sans);letter-spacing:-.04em}
-.brand svg{height:46px;width:auto;margin:-4px -4px -2px -4px;transition:transform var(--t2) var(--ease)}
+.brand svg{height:38px;width:auto;margin:-2px 0 0;transition:transform var(--t2) var(--ease)}
 .brand:hover svg{transform:rotate(-14deg) translateY(-2px)}
 .links{display:flex;gap:6px;margin-left:8px}
 .links a{position:relative;text-decoration:none;color:var(--mute);padding:10px 10px;font-size:15px;font-weight:500;transition:color var(--t1)}
