@@ -474,5 +474,5 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 @keyframes fqscan{from{transform:translateY(-8px)}to{transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){.fq,.fqline{animation:none}.fq:hover{scale:1}}
 .footcarrot .carrot-shadow{display:none}
-@media(max-width:600px){.footmark{flex-direction:column;align-items:flex-start;gap:0}.footcarrot{width:112px;margin:46px 0 64px 60px}}
+@media(max-width:600px){.footmark{flex-direction:column;align-items:flex-start;gap:0}.footcarrot{width:128px;margin:-8px 0 16px}}
 .nfcarrot{position:absolute;right:-18%;bottom:-8%;width:42%}
