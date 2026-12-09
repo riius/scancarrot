@@ -1,6 +1,8 @@
 name = "scancarrot"
 main = "src/worker.js"
 compatibility_date = "2026-11-01"
+# Keep variables added in the Cloudflare dashboard when GitHub deploys an update.
+keep_vars = true
 
 # The website (public/) is served as static assets. Any request that is not a
 # file (API calls, short-code redirects) falls through to the Worker.
