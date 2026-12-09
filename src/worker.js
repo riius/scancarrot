@@ -485,6 +485,8 @@ async function checkout(req, env) {
     'line_items[0][price_data][unit_amount]': String(pack.price),
     'line_items[0][price_data][product_data][name]': `${env.APP_NAME || 'ScanCarrot'} ${pack.name} (${pack.credits} dynamic QR code${pack.credits > 1 ? 's' : ''})`,
     'line_items[0][price_data][product_data][description]': 'One-time purchase. Codes never expire. No subscription.',
+    // Stripe tax category (required by Managed Payments): Software as a service, business use
+    'line_items[0][price_data][product_data][tax_code]': env.STRIPE_TAX_CODE || 'txcd_10103001',
     'metadata[user_id]': u.id, 'metadata[pack]': pack.id, 'metadata[credits]': String(pack.credits),
     success_url: `${base}/?paid={CHECKOUT_SESSION_ID}#dashboard`,
     cancel_url: `${base}/#pricing`
