@@ -1,0 +1,62 @@
+name = "scancarrot"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+
+# The website (public/) is served as static assets. Any request that is not a
+# file (API calls, short-code redirects) falls through to the Worker.
+# Your own domain. Left off while the new site is tested on its workers.dev address;
+# when it works, uncomment these lines (and remove scancarrot.com from the old Worker first).
+# routes = [
+#   { pattern = "scancarrot.com", custom_domain = true }
+# ]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "auto-trailing-slash"
+not_found_handling = "none"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "scancarrot"
+database_id = "b0602fdd-87a2-4df1-805f-19268ee7545c"
+
+[vars]
+APP_NAME = "ScanCarrot"
+# Public origin, no trailing slash. Short links look like https://scancarrot.com/Ab3xK9q (local dev overrides this in .dev.vars)
+BASE_URL = "https://scancarrot.com"
+CURRENCY = "usd"
+# Dynamic codes every new account gets for free
+FREE_CREDITS = "1"
+# One-time packs. price is in cents. Change freely; the site reads them from /api/health.
+PACKS = '[{"id":"ten","credits":10,"price":1500,"name":"10-pack","best":true},{"id":"fifty","credits":50,"price":4900,"name":"50-pack"}]'
+# "true" only on your own machine: shows sign-in links on screen instead of emailing them
+DEV_MODE = "false"
+FROM_EMAIL = "ScanCarrot <login@scancarrot.com>"
+# Search engines (optional): paste the codes Google and Bing give you, then rebuild.
+# Not needed if you verify Google with a DNS record (Cloudflare can add it for you).
+GOOGLE_SITE_VERIFICATION = ""
+BING_SITE_VERIFICATION = ""
+# Shown on the Forever Pledge page once you prepay your domain, e.g. "December 2036"
+DOMAIN_PAID_UNTIL = ""
+
+# Safety (see src/safety.js). Alerts go to ADMIN_EMAIL; codes reported by REPORT_THRESHOLD people are switched off.
+ADMIN_EMAIL = ""
+BLOCKED_DOMAINS = ""
+REPORT_THRESHOLD = "3"
+STRIKES_TO_LOCK = "2"
+DAILY_RECHECKS = "2000"
+
+# Daily re-check of every live code's destination
+[triggers]
+crons = ["23 7 * * *"]
+
+# Your first deploy: run ./deploy.sh (it builds, deploys and asks for each secret).
+# Secrets (set with `npx wrangler secret put NAME`, never commit them):
+#   STRIPE_SECRET_KEY      sk_live_... or sk_test_...
+#   STRIPE_WEBHOOK_SECRET  whsec_...
+#   RESEND_API_KEY         re_...   (sends the sign-in emails)
+#   IP_SALT                any long random string (makes visitor counting anonymous)
+#   WEB_RISK_API_KEY       Google Web Risk key (checks links for phishing and malware)
+#   ADMIN_TOKEN            password for the /admin review page
+#   ALERT_WEBHOOK_URL      optional Slack or Discord webhook for instant alerts

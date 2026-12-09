@@ -1,0 +1,113 @@
+    <div class="gen" id="gen">
+      <!-- controls -->
+      <div class="controls">
+        <div class="tabs" role="tablist">
+          <button role="tab" class="tab on" data-tab="content" aria-selected="true"><span class="tn">1</span>Content</button>
+          <button role="tab" class="tab" data-tab="style" aria-selected="false"><span class="tn">2</span>Style</button>
+          <button role="tab" class="tab" data-tab="extras" aria-selected="false"><span class="tn">3</span>Frame &amp; logo</button>
+        </div>
+
+        <div class="pane" data-pane="content">
+          <div class="modes" role="radiogroup" aria-label="Code kind">
+            <button class="mode on" data-mode="static" role="radio" aria-checked="true">
+              <b>Static</b><span>Free forever · content baked in</span>
+            </button>
+            <button class="mode" data-mode="dynamic" role="radio" aria-checked="false">
+              <b>Dynamic</b><span>Edit any time · scan stats · first one free</span>
+            </button>
+          </div>
+          <div id="editingBar" class="editing" hidden>
+            <span>Editing <b id="editingTitle"></b> · <a id="editingLink" target="_blank" rel="noopener" aria-label="Open the short link">short link</a></span>
+            <button class="btn ghost sm" id="stopEditing">New code</button>
+          </div>
+          <div class="chips" id="typeChips"></div>
+          <form id="fields" class="fields" autocomplete="off" onsubmit="return false"></form>
+        </div>
+
+        <div class="pane" data-pane="style" hidden>
+          <p class="lbl">Start from a template</p>
+          <div class="templates" id="templates"></div>
+          <p class="lbl">Dot style</p>
+          <div class="swatches" id="dotSw"></div>
+          <div class="two">
+            <div><p class="lbl">Corner frame</p><div class="swatches sm" id="eyeOSw"></div></div>
+            <div><p class="lbl">Corner dot</p><div class="swatches sm" id="eyeISw"></div></div>
+          </div>
+          <p class="lbl">Code colour</p>
+          <div class="colorrow">
+            <div class="seg" id="fillType"><button data-v="solid" class="on">Solid</button><button data-v="linear">Linear</button><button data-v="radial">Radial</button></div>
+            <label class="cpick"><input type="color" id="fg1" value="#111111"><span>Colour 1</span></label>
+            <label class="cpick grad"><input type="color" id="fg2" value="#ff5a36"><span>Colour 2</span></label>
+            <label class="range grad lin"><span>Angle</span><input type="range" id="angle" min="0" max="360" value="45"></label>
+          </div>
+          <div class="colorrow">
+            <label class="check"><input type="checkbox" id="eyeCustom"> Different corner colour</label>
+            <label class="cpick" id="eyeColorWrap" hidden><input type="color" id="eyeColor" value="#ff5a36"><span>Corners</span></label>
+          </div>
+          <p class="lbl">Background</p>
+          <div class="colorrow">
+            <label class="cpick"><input type="color" id="bg" value="#ffffff"><span>Background</span></label>
+            <label class="check"><input type="checkbox" id="transparent"> Transparent</label>
+            <button class="btn ghost sm" id="swapColors" type="button">Swap colours</button>
+          </div>
+          <div class="two">
+            <label class="range"><span>Quiet margin <output id="marginOut">3</output></span><input type="range" id="margin" min="0" max="8" value="3"></label>
+            <label class="range"><span>Rounded corners <output id="radiusOut">0</output></span><input type="range" id="bgRadius" min="0" max="60" value="0"></label>
+          </div>
+          <p class="lbl">Error correction</p>
+          <div class="seg" id="ecl"><button data-v="auto" class="on">Auto</button><button data-v="L">L 7%</button><button data-v="M">M 15%</button><button data-v="Q">Q 25%</button><button data-v="H">H 30%</button></div>
+          <p class="hint">Higher levels survive damage and logos but make denser codes. Auto picks Q, or H when you add a logo.</p>
+        </div>
+
+        <div class="pane" data-pane="extras" hidden>
+          <p class="lbl">Frame</p>
+          <div class="swatches" id="frameSw"></div>
+          <div class="framefields">
+            <label class="field"><span>Frame text</span><input id="frameText" maxlength="24" value="SCAN ME"></label>
+            <div class="colorrow">
+              <label class="cpick"><input type="color" id="frameColor" value="#111111"><span>Frame</span></label>
+              <label class="cpick"><input type="color" id="frameTextColor" value="#ffffff"><span>Text</span></label>
+            </div>
+          </div>
+          <p class="lbl">Logo in the middle</p>
+          <div class="logos" id="logoSw"></div>
+          <div class="colorrow">
+            <label class="btn ghost sm upload"><input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp,image/gif">Upload your logo</label>
+            <button class="btn ghost sm" id="logoRemove" type="button" hidden>Remove logo</button>
+            <label class="check"><input type="checkbox" id="logoPlate" checked> White plate behind logo</label>
+          </div>
+          <label class="range"><span>Logo size <output id="logoSizeOut">22%</output></span><input type="range" id="logoSize" min="12" max="30" value="22"></label>
+        </div>
+      </div>
+
+      <!-- preview + export -->
+      <aside class="preview">
+        <div class="proof" id="proof">
+          <span class="crop tl" aria-hidden="true"></span><span class="crop tr" aria-hidden="true"></span><span class="crop bl" aria-hidden="true"></span><span class="crop br" aria-hidden="true"></span><span class="roller" aria-hidden="true"></span>
+          <div id="qrOut" class="qrout" aria-live="polite"></div>
+        </div>
+        <div id="dynOverlay" class="dynov" hidden>Preview only. Your short link is assigned when you create the code.</div>
+        <div class="status">
+          <span id="verify" class="verify wait">Checking scan…</span>
+          <span id="meta" class="meta"></span>
+        </div>
+        <ul class="inks" id="inks" aria-label="Inks in this code"></ul>
+        <ul id="warnings" class="warnings"></ul>
+
+        <div id="exportBox">
+          <div class="formats" id="formats"></div>
+          <div class="two exportopts">
+            <label class="range"><span>Image size <output id="pxOut">1200 px</output></span><input type="range" id="px" min="256" max="4096" step="64" value="1200"></label>
+            <label class="field"><span>File name</span><input id="fname" value="qr-code" maxlength="60"></label>
+          </div>
+          <button class="btn primary wide" id="dlAll">Download all formats (.zip)</button>
+        </div>
+        <div id="dynBox" hidden>
+          <button class="btn primary wide" id="createDyn">Create dynamic code</button>
+          <p class="hint center" id="dynHint"></p>
+        </div>
+        <div id="saveBox" hidden>
+          <button class="btn primary wide" id="saveDyn">Save changes</button>
+          <p class="hint center">The printed code keeps working. Only where it leads changes.</p>
+        </div>
+      </aside>

@@ -1,0 +1,37 @@
+<div class="drawer" id="stats" hidden role="dialog" aria-modal="true" aria-labelledby="statsTitle">
+  <div class="drawerbox">
+    <div class="drawerhead">
+      <div><h3 id="statsTitle">Scans</h3><a id="statsLink" class="mute small" target="_blank" rel="noopener" aria-label="Open the short link">short link</a></div>
+      <button class="x" data-close aria-label="Close">×</button>
+    </div>
+    <div class="seg" id="statsRange"><button data-v="7">7 days</button><button data-v="30" class="on">30 days</button><button data-v="90">90 days</button><button data-v="365">1 year</button></div>
+    <p id="sampleNote" class="hint" hidden>Sample data: demo codes aren't really scanned.</p>
+    <div class="kpis" id="kpis"></div>
+    <div class="chart" id="dayChart"></div>
+    <div class="breakdowns" id="breakdowns"></div>
+    <button class="btn ghost" id="csvBtn">Export all scans (CSV)</button>
+  </div>
+</div>
+
+<!-- sign-in modal -->
+<div class="modal" id="signin" hidden role="dialog" aria-modal="true" aria-labelledby="signinTitle">
+  <form class="modalbox" id="signinForm">
+    <button class="x" type="button" data-close aria-label="Close">×</button>
+    <h3 id="signinTitle">Sign in or create an account</h3>
+    <p class="mute">No password needed. We'll email you a one-time sign-in link.</p>
+    <label class="field"><span>Email</span><input type="email" id="email" required placeholder="you@business.com" autocomplete="email"></label>
+    <button class="btn primary wide" type="submit" id="signinBtn">Email me a link</button>
+    <p id="signinMsg" class="hint" aria-live="polite"></p>
+  </form>
+</div>
+
+<!-- confirm modal -->
+<div class="modal" id="confirm" hidden role="dialog" aria-modal="true">
+  <div class="modalbox">
+    <h3 id="confirmTitle"></h3>
+    <p class="mute" id="confirmText"></p>
+    <div class="row end"><button class="btn ghost" data-close>Cancel</button><button class="btn danger" id="confirmYes">Delete</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

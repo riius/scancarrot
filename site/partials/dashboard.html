@@ -1,0 +1,24 @@
+<section id="dashboard" class="band dash" hidden aria-labelledby="dashTitle">
+  <div class="wrap">
+    <div class="dashhead">
+      <div>
+        <h2 id="dashTitle">Your dynamic codes</h2>
+        <p class="mute" id="dashWho"></p>
+      </div>
+      <div class="dashactions">
+        <span class="credits"><b id="dashCredits">0</b> codes available</span>
+        <a class="btn" href="#pricing"><span>Buy codes</span></a>
+        <button class="btn" id="exportCodes" type="button"><span>Export codes (CSV)</span></button>
+        <button class="btn primary" id="newDyn" type="button"><span>New dynamic code</span></button>
+      </div>
+    </div>
+    <p id="holdNote" class="holdnote" hidden>Your account is on hold while we review it, so you can't create or edit codes right now. Your existing safe codes keep working. If you think this is a mistake, reply to any email from us.</p>
+    <div id="codeList" class="codelist"></div>
+    <div id="emptyState" class="empty" hidden>
+      <h3>No dynamic codes yet</h3>
+      <p>Make one in under a minute. You can change where it points after it's printed.</p>
+      <button class="btn primary" id="emptyNew">Create your first dynamic code</button>
+    </div>
+    <p class="mute small" style="margin-top:28px"><button class="linkbtn" id="logout">Sign out</button></p>
+  </div>
+</section>

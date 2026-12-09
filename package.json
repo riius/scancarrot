@@ -1,0 +1,29 @@
+{
+  "name": "scancarrot",
+  "version": "1.0.0",
+  "description": "ScanCarrot: pay-once dynamic QR codes on Cloudflare Workers",
+  "scripts": {
+    "dev": "BASE_URL=http://localhost:8787 node site/build.mjs && wrangler dev",
+    "deploy": "node site/build.mjs && wrangler deploy",
+    "db:local": "wrangler d1 execute scancarrot --local --file schema.sql",
+    "db:remote": "wrangler d1 execute scancarrot --remote --file schema.sql",
+    "test": "node test/api.test.mjs",
+    "build": "node site/build.mjs",
+    "build:demo": "node site/build.mjs --artifact",
+    "build:pages": "node site/build-pages.mjs"
+  },
+  "license": "ISC",
+  "dependencies": {
+    "jszip": "^3.10.1",
+    "qrcode-generator": "^1.4.4",
+    "zxing-wasm": "^2.2.4"
+  },
+  "devDependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.65.2",
+    "wrangler": "^4.171.0"
+  },
+  "private": true
+}

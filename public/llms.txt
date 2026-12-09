@@ -1,0 +1,27 @@
+# ScanCarrot
+
+> ScanCarrot is a QR code generator for small businesses. Static QR codes are free and unlimited. Dynamic QR codes (editable destination, scan statistics) are sold once in packs with no subscription, and are never switched off.
+
+## Pricing
+- Static QR codes: free, no account needed.
+- First dynamic code: free for every new account.
+- 10-pack: 10 dynamic codes for $15 USD, paid once.
+- 50-pack: 50 dynamic codes for $49 USD, paid once.
+- No monthly fees, no expiry dates, no scan limits.
+
+## Features
+- QR types: website link, text, Wi-Fi, contact card (vCard), email, SMS, phone call, map location, calendar event. Dynamic: link, hosted link page, hosted contact card.
+- Design: dot styles, corner styles, colours and gradients, frames with text, logos.
+- Downloads: PNG, JPG, WebP, SVG, PDF and EPS (vector), or all in one zip.
+- Every preview is checked with a QR decoder before download.
+
+## Pages
+- [Home and generator](https://scancarrot.com/)
+- [Forever Pledge](https://scancarrot.com/pledge): promises about every dynamic code.
+- [Wi-Fi QR codes](https://scancarrot.com/qr/wifi-qr-code-generator)
+- [Restaurant menus](https://scancarrot.com/qr/restaurant-menu-qr-code)
+- [Real estate signs](https://scancarrot.com/qr/real-estate-qr-code)
+- [Contact cards (vCard)](https://scancarrot.com/qr/vcard-qr-code-generator)
+- [Dynamic codes, no subscription](https://scancarrot.com/qr/dynamic-qr-code-without-subscription)
+- [QR codes that never expire](https://scancarrot.com/qr/qr-code-that-never-expires)
+- [QR code stopped working?](https://scancarrot.com/qr/qr-code-stopped-working)
