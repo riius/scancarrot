@@ -126,12 +126,12 @@ function nav(page) {
 const SCAN_ICON = `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M6 14V9a3 3 0 0 1 3-3h5M26 6h5a3 3 0 0 1 3 3v5M34 26v5a3 3 0 0 1-3 3h-5M14 34H9a3 3 0 0 1-3-3v-5" fill="none" stroke="#ff5a36" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect class="fqline" x="10" y="19" width="20" height="2.4" rx="1.2" fill="#ff5a36"/></svg>`;
 // left, top, size (as % of the carrot box), rotation, mouse depth, float time, delay
 const FQ_FOOT = [
-  ['-34%', '-12%', '32%', '-12deg', -22, '3.2s', '0s'],
-  ['76%', '82%', '36%', '9deg', 28, '3.7s', '-1.4s']
+  ['-40%', '-16%', '44%', '-12deg', -22, '3.2s', '0s'],
+  ['72%', '78%', '48%', '9deg', 28, '3.7s', '-1.4s']
 ];
 const FQ_HERO = [
-  ['78%', '4%', '26%', '10deg', 26, '3.6s', '-.8s'],
-  ['-6%', '68%', '28%', '-11deg', -24, '3.3s', '-2.1s']
+  ['76%', '0%', '36%', '10deg', 26, '3.6s', '-.8s'],
+  ['-2%', '70%', '36%', '-11deg', -24, '3.3s', '-2.1s']
 ];
 function floatingQrs(set, tag) {
   return `<div class="fqs">${set.map(([x, y, sz, r, dp, t, dl], i) => `<span class="fq" style="--x:${x};--y:${y};--s:${sz};--r:${r};--d:${dp};--t:${t};--dl:${dl}">${SCAN_ICON}</span>`).join('')}</div>`;
