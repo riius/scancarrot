@@ -71,17 +71,39 @@ export function carrotGroup(p = 'ca', { outline = true, detail = true } = {}) {
   return `<g transform="rotate(-14)">${sticker}<g class="carrot-leaves">${leavesSvg()}</g>${body}</g>`;
 }
 
+
+// ---- Logo mark: an original flat half carrot (top half, sliced straight across, cut face showing its rings) ----
+const HALF_BODY = 'M-48 -48C-48 -76 -26 -88 0 -88C26 -88 48 -76 48 -48C48 -22 42 2 35 22L-35 22C-42 2 -48 -22 -48 -48Z';
+export function halfCarrot(p = 'hc') {
+  const id = `${p}-hb`;
+  const lv = [[-8, -82, -42, 58, 25, C.leafMid], [8, -82, 40, 56, 25, C.leafMid], [0, -86, -2, 68, 28, C.leaf]];
+  const leaves = lv.map(([x, y, a, L, W, col]) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 6V-8" stroke="${C.leafDark}" stroke-width="7" stroke-linecap="round"/><g transform="translate(0 -8)"><path d="${leaf(L, W)}" fill="${col}"/></g></g>`).join('');
+  return `<g transform="rotate(-16)">${leaves}
+<defs><clipPath id="${id}"><path d="${HALF_BODY}"/></clipPath></defs>
+<path d="${HALF_BODY}" fill="${C.body}"/>
+<g clip-path="url(#${id})"><path d="M18 -98C36 -70 36 -16 28 32L70 32L70 -98Z" fill="${C.shade}"/>
+<g stroke="${C.ridge}" stroke-width="6" stroke-linecap="round"><path d="M52 -44L30 -40"/><path d="M50 -8L28 -5"/><path d="M-52 -26L-36 -23" opacity=".7"/></g></g>
+<ellipse cx="0" cy="22" rx="35" ry="11.5" fill="#ffb27a"/>
+<ellipse cx="0" cy="22" rx="19" ry="6" fill="none" stroke="${C.body}" stroke-width="3.5"/>
+<ellipse cx="0" cy="22" rx="6" ry="2" fill="${C.body}"/></g>`;
+}
+
 const VB = '-188 -269 367 499'; // tight bounds of the drawn sticker (measured), so small logos use all their space
+const VB_HALF = '-115 -180 195 235';
+// the logo mark (header, favicon, logo kit) is the flat half carrot
 export function mark(p = 'cm') {
-  return `<svg viewBox="${VB}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${carrotGroup(p)}</svg>`;
+  return `<svg viewBox="${VB_HALF}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${halfCarrot(p)}</svg>`;
 }
 export function mascot(p = 'cc') {
   return `<svg viewBox="-188 -269 367 520" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="carrot"><ellipse cx="30" cy="236" rx="74" ry="10" fill="#111214" opacity=".1" class="carrot-shadow"/><g class="carrot-body">${carrotGroup(p)}</g></svg>`;
 }
 export function favicon() {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#fff1e6"/><svg x="5" y="2" width="54" height="60" viewBox="${VB}">${carrotGroup('fv', { detail: false })}</svg></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#fff1e6"/><svg x="6" y="5" width="52" height="54" viewBox="${VB_HALF}">${halfCarrot('fv')}</svg></svg>`;
 }
 // for the logo kit
+export function placedHalf(p, x, y, s) {
+  return { defs: '', g: `<g transform="translate(${x} ${y}) scale(${s})">${halfCarrot(p)}</g>` };
+}
 export function placed(p, x, y, s, opts) {
   return { defs: '', g: `<g transform="translate(${x} ${y}) scale(${s})">${carrotGroup(p, opts)}</g>` };
 }
