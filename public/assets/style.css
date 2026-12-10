@@ -84,11 +84,14 @@ code{font-family:var(--mono);font-size:.84em;background:var(--sheet);border:1px 
 
 /* hero */
 .hero{padding-top:clamp(28px,4vw,56px)}
-.herotext{max-width:1280px;margin:0 auto clamp(28px,3.4vw,44px);display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px 72px;align-items:end}
+.herotext{max-width:1280px;margin:0 auto clamp(28px,3.4vw,44px);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.25fr);gap:20px 48px;align-items:end}
 .herotext h1{font-size:clamp(40px,5.6vw,84px)}
 .herotext h1{grid-column:1}
-.herotext h1 .h1a,.herotext h1 .h1b{display:block}
-.herotext h1 .h1b{font-size:.56em;font-weight:700;letter-spacing:-.035em;line-height:1.05;margin-top:.28em;color:var(--ink)}
+/* Two-line headline: line 1 always on one row, sized from the column width; line 2 smaller with clear space above */
+.herotext h1{container-type:inline-size}
+.herotext h1 .h1a,.herotext h1 .h1b{display:block;white-space:nowrap}
+.herotext h1 .h1a{font-size:min(84px,7.8cqi)}
+.herotext h1 .h1b{font-size:max(19px,min(46px,4.5cqi));font-weight:700;letter-spacing:-.035em;line-height:1.05;margin-top:.6em;color:var(--ink)}
 .herolede{grid-column:2;padding-bottom:6px}
 .herolede p{margin:0;font-size:clamp(17px,1.35vw,19px);color:var(--mute)}
 .herolede b{color:var(--ink);font-weight:700}
@@ -447,9 +450,9 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 
 /* the carrot */
-.withcarrot{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:end}
+.withcarrot{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:18px;align-items:end}
 .withcarrot p{grid-column:1;grid-row:1}
-.mascot{position:relative;grid-column:2;grid-row:1;width:210px;margin-bottom:-6px;cursor:default}
+.mascot{position:relative;grid-column:2;grid-row:1;width:180px;margin-bottom:-6px;cursor:default}
 .carrot{display:block;width:100%;height:auto;overflow:visible}
 .carrot-body{transform-box:view-box;transform-origin:-107px 152px;animation:sway 4.6s ease-in-out infinite alternate}
 .carrot-leaves{transform-box:fill-box;transform-origin:50% 100%;animation:leaves 2.3s ease-in-out infinite alternate}
