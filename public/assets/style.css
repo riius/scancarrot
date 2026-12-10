@@ -464,7 +464,8 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 @keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(-6deg)}100%{transform:translateY(0)}}
 /* Desktop: paragraph bottom lines up with "Never switched off."; the carrot hangs from the headline's top line */
 @media(min-width:1101px){.herolede{align-self:stretch;position:relative}.withcarrot{height:100%;align-items:end}.withcarrot p{align-self:end;margin:0 0 -.5em}.withcarrot .mascot{position:absolute;top:0;right:0}}
-@media(max-width:1100px){.withcarrot{align-items:start}.withcarrot p{margin-top:2px}.mascot{width:170px}.withcarrot{grid-template-columns:minmax(0,1fr) 170px}}
+@media(max-width:1100px){.withcarrot{align-items:start}.withcarrot p{margin-top:2px;max-width:620px}.mascot{width:130px}.withcarrot{grid-template-columns:minmax(0,1fr) 130px}
+  .herolede{max-width:none}.withcarrot .mascot{margin-top:-62px}}
 @media(max-width:600px){.withcarrot{grid-template-columns:minmax(0,1fr) 112px}.mascot{width:112px}
   .herotext h1 .h1a{font-size:min(84px,11.4cqi)}.herotext h1 .h1b{font-size:max(16px,min(44px,6cqi))}
   .withcarrot .mascot{margin-top:-46px}}
