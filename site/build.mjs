@@ -122,16 +122,6 @@ function nav(page) {
 }
 
 
-// Floating scan icons around the big carrots: the viewfinder corners and sweeping line from "How it works" step 2.
-const SCAN_ICON = `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M6 14V9a3 3 0 0 1 3-3h5M26 6h5a3 3 0 0 1 3 3v5M34 26v5a3 3 0 0 1-3 3h-5M14 34H9a3 3 0 0 1-3-3v-5" fill="none" stroke="#ff5a36" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect class="fqline" x="10" y="19" width="20" height="2.4" rx="1.2" fill="#ff5a36"/></svg>`;
-// left, top, size (as % of the carrot box), rotation, mouse depth, float time, delay
-const FQ_HERO = [
-  ['76%', '0%', '36%', '10deg', 26, '3.6s', '-.8s'],
-  ['-2%', '70%', '36%', '-11deg', -24, '3.3s', '-2.1s']
-];
-function floatingQrs(set, tag) {
-  return `<div class="fqs">${set.map(([x, y, sz, r, dp, t, dl], i) => `<span class="fq" style="--x:${x};--y:${y};--s:${sz};--r:${r};--d:${dp};--t:${t};--dl:${dl}">${SCAN_ICON}</span>`).join('')}</div>`;
-}
 
 function footer(page) {
   return `<footer class="foot">
@@ -231,7 +221,7 @@ function home() {
     <div class="herotext">
       <h1 id="heroTitle">QR codes you pay for once. Never switched off.</h1>
       <div class="herolede withcarrot">
-        <div class="mascot fqhost" aria-hidden="true">${floatingQrs(FQ_HERO, 'h')}<div class="fcb">${mascot('hc')}</div></div>
+        <div class="mascot" aria-hidden="true"><div class="fcb">${mascot('hc')}</div><div class="scanframe"><i></i><i></i><i></i><i></i><div class="scanlane"><b></b></div></div></div>
         <p>Static codes are free and unlimited. Dynamic codes, the kind you can edit and track, come in packs: <b id="fromPrice">${main.credits} for ${money(main.price)}</b>, paid once. Your first one is free.</p>
       </div>
     </div>

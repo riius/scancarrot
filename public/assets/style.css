@@ -457,7 +457,21 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 @keyframes leaves{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 @keyframes blink{0%,94%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.12)}}
 @keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(-6deg)}100%{transform:translateY(0)}}
-@media(max-width:600px){.withcarrot{grid-template-columns:minmax(0,1fr) 112px}.mascot{width:112px}.mascot .fq:first-child{left:60%}}
+@media(max-width:600px){.withcarrot{grid-template-columns:minmax(0,1fr) 112px}.mascot{width:112px}}
+/* One scan frame around the hero carrot: viewfinder corners, and a line sweeping left to right on a loop */
+.scanframe{position:absolute;inset:4% 6% 11% 0;color:var(--ink);pointer-events:none;--c:22%;--w:4px}
+@media(max-width:600px){.scanframe{--w:2.5px}}
+.scanframe>i{position:absolute;width:var(--c);aspect-ratio:1;border:var(--w) solid currentColor}
+.scanframe>i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:10px}
+.scanframe>i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:10px}
+.scanframe>i:nth-child(3){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:10px}
+.scanframe>i:nth-child(4){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:10px}
+.scanlane{position:absolute;inset:7% 6%;overflow:hidden}
+.scanlane b{position:absolute;inset:0;animation:scanx 2.8s cubic-bezier(.45,0,.55,1) infinite}
+.scanlane b::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--w);margin-left:calc(var(--w) * -1);border-radius:9px;background:currentColor}
+.scanlane b::after{content:"";position:absolute;right:100%;top:0;bottom:0;width:34%;background:linear-gradient(90deg,transparent,rgba(17,18,20,.05))}
+@keyframes scanx{0%{transform:translateX(0);opacity:0}8%{opacity:1}88%{opacity:1}100%{transform:translateX(100%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.scanlane{display:none}}
 .footmark{display:flex;align-items:flex-end;gap:clamp(4px,.7vw,12px)}
 .footmark .wordmark{flex:none}
 .footcarrot{flex:none;position:relative;width:clamp(96px,10.5vw,158px);margin-bottom:clamp(22px,3vw,42px)}
