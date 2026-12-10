@@ -86,3 +86,7 @@ CREATE TABLE IF NOT EXISTS abuse_events (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS abuse_user ON abuse_events(user_id, kind, created_at);
+
+-- Private visit counting (admin Traffic section)
+CREATE TABLE IF NOT EXISTS stats (day TEXT NOT NULL, metric TEXT NOT NULL, key TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, metric, key));
+CREATE TABLE IF NOT EXISTS visitors (day TEXT NOT NULL, vh TEXT NOT NULL, PRIMARY KEY (day, vh));

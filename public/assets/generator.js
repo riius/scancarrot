@@ -307,6 +307,7 @@
   async function doExport(fmt, btn) {
     if (!scene) return;
     const old = btn.innerHTML; btn.disabled = true; btn.querySelector('span').textContent = 'Preparing…';
+    if (S.mode === 'static' && window.API) API.track({ t: 'static', k: S.type, f: fmt });
     try {
       if (fmt === 'zip') { const b = await QRE.exportZip(scene, baseName(), S.px); if (await saveFile(b, baseName() + '.zip')) App.toast('Downloaded all formats'); }
       else { const b = await QRE.exportAs(scene, fmt, S.px); if (await saveFile(b, `${baseName()}.${QRE.FORMATS[fmt].ext}`)) App.toast(`Downloaded ${QRE.FORMATS[fmt].label}`); }

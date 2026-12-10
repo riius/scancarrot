@@ -148,9 +148,18 @@
         try { j = await health(); } catch { /* still down */ }
       }
       if (j) { this.mode = 'live'; this.config = j; Object.assign(this, live); }
+      if (j) this.track({ t: 'view', p: location.pathname, r: document.referrer || '' });
       else if (onProduction) { this.mode = 'offline'; Object.assign(this, offline); }
       else { this.mode = 'demo'; Object.assign(this, demo); }
       return this;
+    },
+    // Private visit counting: no cookies, only on the live site. Bots rarely run scripts, so this counts real browsers.
+    track(ev) {
+      if (this.mode !== 'live') return;
+      try {
+        const body = JSON.stringify(ev);
+        if (!(navigator.sendBeacon && navigator.sendBeacon('/api/hit', body))) fetch('/api/hit', { method: 'POST', body, keepalive: true, credentials: 'omit' }).catch(() => {});
+      } catch { /* never let counting break the page */ }
     },
     money(cents) {
       const cur = (this.config.currency || 'usd').toUpperCase();

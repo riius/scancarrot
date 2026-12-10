@@ -3,6 +3,7 @@
 // passwordless sign-in and one-time Stripe payments. The website itself is the
 // static ./public folder (served by Workers Assets before this code runs).
 
+import { recordHit } from './stats.js';
 import { screenOrRefuse, assertActive, assertEditable, assertCreateRate, handleReport, rescan, disabledPage, reportPage, adminApi, adminPage, SafetyError } from './safety.js';
 
 const DAY = 86400000;
@@ -38,6 +39,7 @@ async function route(req, env, ctx) {
     if (m !== 'GET' && m !== 'HEAD' && p !== '/api/stripe/webhook') checkOrigin(req, env);
     if (p === '/api/health') return json(publicConfig(env));
     if (p === '/api/report' && m === 'POST') return json(await handleReport(req, env));
+    if (p === '/api/hit' && m === 'POST') { try { await recordHit(req, env); } catch (e) { console.error('hit', e); if (env.DEV_MODE === 'true') return json({ error: String(e) }, 500); } return new Response(null, { status: 204 }); }
     if (p.startsWith('/api/admin/')) return json(await adminApi(req, env, p));
     if (p === '/api/auth/request' && m === 'POST') return authRequest(req, env);
     if (p === '/api/auth/verify' && m === 'GET') return authVerify(url, env);
