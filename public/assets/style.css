@@ -459,9 +459,9 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 @keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(-6deg)}100%{transform:translateY(0)}}
 @media(max-width:600px){.withcarrot{grid-template-columns:minmax(0,1fr) 112px}.mascot{width:112px}}
 /* A small scan icon gliding across the hero carrot from left to right, on a loop */
-.scanmove{position:absolute;left:0;top:41.5%;width:100%;color:var(--ink);pointer-events:none;animation:scanmove 3.4s cubic-bezier(.45,0,.55,1) infinite}
+.scanmove{position:absolute;left:0;top:41.5%;width:100%;color:var(--ink);pointer-events:none;animation:scanmove 1.9s cubic-bezier(.45,0,.55,1) infinite alternate}
 .scanmove svg{display:block;width:38%;height:auto}
-@keyframes scanmove{0%{transform:translateX(8%);opacity:0}14%{opacity:1}84%{opacity:1}100%{transform:translateX(56%);opacity:0}}
+@keyframes scanmove{from{transform:translateX(8%)}to{transform:translateX(56%)}}
 @media(prefers-reduced-motion:reduce){.scanmove{animation:none;transform:translateX(32%)}}
 .footmark{display:flex;align-items:flex-end;gap:clamp(4px,.7vw,12px)}
 .footmark .wordmark{flex:none}

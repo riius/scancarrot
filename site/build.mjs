@@ -221,7 +221,7 @@ function home() {
     <div class="herotext">
       <h1 id="heroTitle">QR codes you pay for once. Never switched off.</h1>
       <div class="herolede withcarrot">
-        <div class="mascot" aria-hidden="true"><div class="fcb">${mascot('hc')}</div><div class="scanmove"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M6 14V9a3 3 0 0 1 3-3h5M26 6h5a3 3 0 0 1 3 3v5M34 26v5a3 3 0 0 1-3 3h-5M14 34H9a3 3 0 0 1-3-3v-5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><rect class="fqline" x="10" y="19" width="20" height="2.4" rx="1.2" fill="currentColor"/></svg></div></div>
+        <div class="mascot" aria-hidden="true"><div class="fcb">${mascot('hc')}</div><div class="scanmove"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M6 14V9a3 3 0 0 1 3-3h5M26 6h5a3 3 0 0 1 3 3v5M34 26v5a3 3 0 0 1-3 3h-5M14 34H9a3 3 0 0 1-3-3v-5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
         <p>Static codes are free and unlimited. Dynamic codes, the kind you can edit and track, come in packs: <b id="fromPrice">${main.credits} for ${money(main.price)}</b>, paid once. Your first one is free.</p>
       </div>
     </div>
