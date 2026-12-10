@@ -46,7 +46,15 @@ const GUIDES = [
   { slug: 'qr/vcard-qr-code-generator', nav: 'Contact cards (vCard)' },
   { slug: 'qr/dynamic-qr-code-without-subscription', nav: 'Dynamic codes, no subscription' },
   { slug: 'qr/qr-code-that-never-expires', nav: 'QR codes that never expire' },
-  { slug: 'qr/qr-code-stopped-working', nav: 'QR code stopped working?' }
+  { slug: 'qr/qr-code-stopped-working', nav: 'QR code stopped working?' },
+  { slug: 'qr/free-qr-code-generator-no-sign-up', nav: 'Free QR codes, no sign-up' },
+  { slug: 'qr/static-vs-dynamic-qr-code', nav: 'Static vs dynamic QR codes' },
+  { slug: 'qr/edit-qr-code-after-printing', nav: 'Change a QR code after printing' },
+  { slug: 'qr/qr-code-not-scanning', nav: 'QR code not scanning?' },
+  { slug: 'qr/qr-code-size-for-print', nav: 'QR code size for print' },
+  { slug: 'qr/google-review-qr-code', nav: 'Google review QR codes' },
+  { slug: 'qr/qr-code-for-small-business', nav: 'QR codes for small business' },
+  { slug: 'qr/wedding-qr-code', nav: 'Wedding QR codes' }
 ];
 const HOME_FAQ = [
   ['What is the difference between static and dynamic QR codes?', 'A static code stores your content (a link, Wi-Fi details, a contact) directly in the pattern. It is free and works forever, but it cannot be edited or tracked. A dynamic code stores a short link to us, so you can change where it goes and see how often it is scanned.'],
@@ -303,6 +311,110 @@ ${scripts(page)}`;
 }
 
 const GUIDE_PAGES = [
+  {
+    page: 'qr/free-qr-code-generator-no-sign-up', crumb: 'Free QR codes, no sign-up', topic: 'free QR codes',
+    title: `Free QR code generator, no sign-up and no watermark | ${NAME}`,
+    desc: 'Make a free QR code in seconds with no account, no watermark and no expiry. Links, Wi-Fi, contacts, text and more. Download PNG, SVG, PDF, EPS, JPG or WebP.',
+    h1: 'Free QR code generator, no sign-up',
+    lede: 'Type a link, pick your colours and download. No account, no email, no watermark and no trial that ends. Static codes made here are free and keep working for good.',
+    preset: { mode: 'static', type: 'url', tpl: 'soft' },
+    stepsTitle: 'How to make a free QR code',
+    steps: [['Choose what it opens', 'A website, Wi-Fi network, contact card, phone call, text message, email, map location or calendar event.'], ['Fill in the details', 'Everything is encoded on your device. Nothing you type is uploaded for a static code.'], ['Style it', 'Change the colours, dot shapes and corners, add a frame with a short call to action, or drop in your logo.'], ['Download and print', 'PNG or JPG for screens and home printing, SVG, PDF or EPS for print shops. All formats are free.']],
+    tips: ['Free static codes have no scan limit and no expiry date.', 'A static code cannot be changed after printing. Need to edit it later? Use a dynamic code; your first one is free.', 'Keep strong contrast: a dark code on a light background scans best.', 'Test the printed code with two different phones before printing hundreds.'],
+    faq: [['Is it really free?', 'Yes. Static QR codes are free and unlimited, with no account, no watermark and every file format included.'], ['Do free QR codes expire?', 'Not here. A static code stores its content inside the pattern, so it works as long as the content (like your website) exists.'], ['Do I need to sign up?', 'No. You only need an account for dynamic codes, which you can edit and track after printing.'], ['Can I use the codes commercially?', 'Yes. Use them on packaging, menus, signs, ads and anything else, with no attribution needed.']]
+  },
+  {
+    page: 'qr/static-vs-dynamic-qr-code', crumb: 'Static vs dynamic QR codes', topic: 'static and dynamic QR codes', pricing: true,
+    title: `Static vs dynamic QR codes: which one do you need? | ${NAME}`,
+    desc: 'The difference between static and dynamic QR codes in plain words: what each can do, when to use which, and why dynamic codes should not cost a monthly fee.',
+    h1: 'Static vs dynamic QR codes',
+    lede: 'A static code stores your content inside the pattern. A dynamic code stores a short link that you can point anywhere, edit after printing and track. Here is how to pick.',
+    preset: { mode: 'dynamic', type: 'url', tpl: 'soft' },
+    stepsTitle: 'Which one should you choose?',
+    tipsTitle: 'The short version',
+    steps: [['Choose static if it will never change', 'Wi-Fi details, a contact card, a fixed web address or plain text. Static codes are free, work offline and never depend on any service.'], ['Choose dynamic if it might change', 'Menus, listings, promotions, event pages: anything you may want to update after the code is printed.'], ['Choose dynamic if you want numbers', 'Dynamic codes count every scan by day, city and device, so you can see which flyer or sign is working.'], ['Avoid renting your codes', 'Many dynamic QR services charge every month and switch codes off when you stop paying. Here, dynamic codes are bought once and never switched off.']],
+    tips: ['Static: free, fixed, no tracking, no dependency.', 'Dynamic: editable, trackable, needs a redirect service to stay up.', 'Dynamic codes are usually less dense, so they scan more easily when printed small.', 'You can mix both: static for Wi-Fi, dynamic for the menu.'],
+    faq: [['What is a static QR code?', 'A code that holds its content directly, such as a web address or Wi-Fi password. It cannot be edited after printing and has no tracking.'], ['What is a dynamic QR code?', 'A code that holds a short link. The link forwards to your destination, which you can change at any time, and every scan is counted.'], ['Do static QR codes expire?', 'No. They have nothing to switch off. They stop working only if the content they point to, like a web page, disappears.'], ['Why do dynamic QR codes usually cost monthly?', 'The short link runs through a server, and many companies charge rent for it. Running it costs very little, so here you pay once.']]
+  },
+  {
+    page: 'qr/edit-qr-code-after-printing', crumb: 'Change a QR code after printing', topic: 'editing QR codes', pricing: true,
+    title: `How to change a QR code after printing it | ${NAME}`,
+    desc: 'Need a printed QR code to open a different page? See when it is possible, how dynamic codes make it a 10-second change, and what to do with a code you cannot edit.',
+    h1: 'Change a QR code after it is printed',
+    lede: 'If the code is dynamic, you change where it goes from a dashboard and every printed copy follows. If it is static, the content is baked in, but there are still cheap fixes.',
+    preset: { mode: 'dynamic', type: 'url', tpl: 'soft' },
+    stepsTitle: 'How to change where a code goes',
+    steps: [['Check what kind of code it is', 'Scan it and look at the address your phone shows. A short link from a QR service means dynamic. Your own address means static.'], ['Dynamic: edit the destination', 'Sign in where the code was made, change the destination and save. Printed copies open the new page within seconds.'], ['Static: change the page instead', 'If the code opens your own website, keep that address and update the page itself, or redirect it to the new one.'], ['Next time, print a dynamic code', 'Make it here once and change it as often as you like, with no monthly fee.']],
+    tipsTitle: 'Good to know',
+    tips: ['A dynamic code made by another company can only be edited in that company\'s account.', 'Covering an old code with a sticker of a new code is cheaper than reprinting.', 'Give each dynamic code a clear name, like "Front window", so you edit the right one.', 'Changing the destination does not change the pattern, so nothing needs reprinting.'],
+    faq: [['Can I edit a QR code after printing?', 'Yes, if it is a dynamic code. Change the destination in your dashboard and every printed copy follows. A static code cannot be edited.'], ['How fast does the change take effect?', 'Within seconds. The next person to scan goes to the new destination.'], ['Will the printed QR code look different?', 'No. The pattern stays exactly the same; only the destination behind it changes.'], ['Does editing cost anything?', 'No. You can change a dynamic code here as many times as you like, with no fee.']]
+  },
+  {
+    page: 'qr/qr-code-not-scanning', crumb: 'QR code not scanning', topic: 'QR codes that will not scan',
+    title: `QR code not scanning? 8 fixes that work | ${NAME}`,
+    desc: 'Phone will not read your QR code? Check size, contrast, quiet zone, glare, logo size and density. Quick fixes for printed and on-screen codes, plus how to test them.',
+    h1: 'QR code not scanning? Try these fixes',
+    lede: 'When a phone ignores a code, the cause is almost always the print, not the phone. Work through these checks, then remake the code here with a built-in scan check before you print.',
+    preset: { mode: 'static', type: 'url', tpl: 'classic' },
+    stepsTitle: 'Fix it step by step',
+    steps: [['Make it bigger', 'A good rule: the code should be at least a tenth of the scanning distance wide. Up close, never smaller than 2 cm (0.8 in).'], ['Raise the contrast', 'Dark code on a light background. Light-on-dark, pale colours and busy photos behind the code all fail on some phones.'], ['Leave a quiet zone', 'Keep an empty margin around the code, about four dots wide. Borders and text touching the code confuse scanners.'], ['Cut the glare and clutter', 'Print on matte paper, keep logos small, and shorten long links so the pattern is less dense.']],
+    tipsTitle: 'Also check',
+    tips: ['Is the link itself working? Open it on a computer.', 'Was the code made with a service that switched it off? It will scan but open an "inactive" page.', 'Curved bottles and folded flyers bend the pattern: put the code on a flat area.', 'Every code made here runs a scan check before download, so you know it reads.'],
+    faq: [['Why will my phone not scan a QR code?', 'Usually the code is too small, too low in contrast, missing its white margin, or covered by glare or a large logo. Older phones may also need a QR scanner app.'], ['Can colours stop a QR code working?', 'Yes. Keep the code darker than the background with strong contrast. Inverted (light on dark) codes do not scan on every phone.'], ['How big should a QR code be?', 'At least 2 cm (0.8 in) for close range. For distance, make it about one tenth of the scanning distance, so 10 cm for a sign read from 1 metre.'], ['How do I test a QR code?', 'Scan the printed code, not the screen version, with an iPhone and an Android phone, in the light where it will be used.']]
+  },
+  {
+    page: 'qr/qr-code-size-for-print', crumb: 'QR code size for print', topic: 'QR code sizes',
+    title: `What size should a QR code be? Print size guide | ${NAME}`,
+    desc: 'Minimum QR code sizes for business cards, flyers, posters, signs and banners, the 10-to-1 distance rule, and which file format to send to your printer.',
+    h1: 'What size should a QR code be?',
+    lede: 'The short answer: at least 2 cm (0.8 in), and about one tenth of the distance people will scan from. Here are sizes for common prints, plus the files printers want.',
+    preset: { mode: 'static', type: 'url', tpl: 'classic' },
+    stepsTitle: 'Sizes for common prints',
+    steps: [['Business cards and labels', 'At least 2 cm (0.8 in). Keep the link short or use a dynamic code so the pattern stays simple.'], ['Flyers, menus and table tents', '3 to 4 cm (1.2 to 1.6 in). People hold these at arm\'s length.'], ['Posters and window signs', '8 to 15 cm (3 to 6 in), depending on how far away people stand.'], ['Yard signs, banners and billboards', 'Use the 10-to-1 rule: scanned from 3 metres, make it 30 cm. From 10 feet, about 12 inches.']],
+    tipsTitle: 'Printing tips',
+    tips: ['Send vector files (SVG, PDF or EPS) to print shops. They stay sharp at any size.', 'For PNG or JPG, export at 300 DPI or more for the final printed size.', 'Leave a white margin around the code, about four dots wide.', 'Dense codes need more room: a short or dynamic link lets you print smaller.'],
+    faq: [['What is the smallest a QR code can be?', 'About 2 cm (0.8 in) for reliable scanning up close. Smaller codes may work with short links but fail on older phones.'], ['What is the 10-to-1 rule?', 'Make the code about one tenth as wide as the distance it is scanned from. A code read from 2 metres should be about 20 cm wide.'], ['Which file format is best for printing?', 'Vector formats: SVG, PDF or EPS. They scale to any size without blurring. All are free here.'], ['Does a logo change the size I need?', 'A little. Logos hide part of the pattern, so keep them small and print the code slightly larger.']]
+  },
+  {
+    page: 'qr/google-review-qr-code', crumb: 'Google review QR codes', topic: 'Google review QR codes', pricing: true,
+    title: `Google review QR code: get more reviews in one scan | ${NAME}`,
+    desc: 'Make a QR code that opens your Google review form. Find your review link, add it to receipts, counters and cards, and track how many customers scan.',
+    h1: 'QR code for Google reviews',
+    lede: 'Happy customers rarely search for your review page. A code on the counter, receipt or bag opens it in one scan, while they are still smiling.',
+    preset: { mode: 'dynamic', type: 'url', tpl: 'retail', frameText: 'REVIEW US', logo: 'star' },
+    stepsTitle: 'How to make a Google review QR code',
+    steps: [['Get your review link', 'In your Google Business Profile, choose Ask for reviews (sometimes called Get more reviews) and copy the link it gives you.'], ['Paste it into a dynamic code', 'A dynamic code lets you see how many people scan, and switch it to another review site later if you want.'], ['Add a clear call to action', 'Use a frame like REVIEW US or "Loved it? Tell Google". People scan more when they know why.'], ['Put it where the moment is', 'Counters, receipts, takeaway bags, invoices and thank-you cards.']],
+    tipsTitle: 'Get more scans',
+    tips: ['Ask in person and point to the code: it works far better than the code alone.', 'Keep it at eye level by the till, not hidden on the floor or a back wall.', 'Check scans weekly to see which spots work best.', 'Follow Google\'s rules: do not offer rewards for reviews.'],
+    faq: [['How do I find my Google review link?', 'Open your Google Business Profile, choose Ask for reviews or Get more reviews, and copy the share link.'], ['Static or dynamic, which is better?', 'Dynamic. You can count scans and change the destination later without reprinting.'], ['Can I offer a discount for reviews?', 'No. Google does not allow incentives for reviews. Ask politely instead.'], ['Does it work on iPhone and Android?', 'Yes. Both open the link straight from the camera app.']]
+  },
+  {
+    page: 'qr/qr-code-for-small-business', crumb: 'QR codes for small business', topic: 'QR codes for small businesses', pricing: true,
+    title: `QR codes for small business: 10 ideas that pay off | ${NAME}`,
+    desc: 'Practical QR code ideas for shops, salons, cafes, trades and studios: menus, reviews, booking, Wi-Fi, payments and more. Free static codes, dynamic codes bought once.',
+    h1: 'QR codes for small business',
+    lede: 'A QR code turns anything printed into a shortcut: to book, pay, review, follow or reorder. Here are the uses that work best for small businesses, without a monthly bill.',
+    preset: { mode: 'dynamic', type: 'links', tpl: 'retail', frameText: 'SCAN TO BOOK', logo: 'event' },
+    stepsTitle: 'Ideas that work',
+    steps: [['Booking and ordering', 'Salons, barbers and trades: a code on the door, card or van that opens your booking page.'], ['Reviews', 'A code at the till or on receipts that opens your Google review form.'], ['One link page for everything', 'Menu, hours, social accounts and directions behind one code you can update any time.'], ['Wi-Fi, contacts and promotions', 'Guest Wi-Fi in one scan, a contact card that saves your number, and seasonal offers you change without reprinting.']],
+    tipsTitle: 'Make it work',
+    tips: ['Always say what the code does: "Scan to book" beats a bare code.', 'Use dynamic codes for anything that changes, so printed stock never goes out of date.', 'Name each code after where it is printed so the scan stats tell you what works.', 'Start with one: your first dynamic code is free.'],
+    faq: [['How can a small business use QR codes?', 'For booking, ordering, reviews, menus, guest Wi-Fi, contact cards, promotions, product info and social accounts.'], ['Are QR codes expensive?', 'Not here. Static codes are free. Dynamic codes, which you can edit and track, are bought once with no monthly fee.'], ['Do customers still scan QR codes?', 'Yes. Modern iPhone and Android cameras read them without any app, so scanning takes a second.'], ['Can I track which codes work?', 'Yes. Each dynamic code shows scans by day, city and device, and you can export them.']]
+  },
+  {
+    page: 'qr/wedding-qr-code', crumb: 'Wedding QR codes', topic: 'wedding QR codes', pricing: true,
+    title: `Wedding QR codes for invitations, RSVPs and photos | ${NAME}`,
+    desc: 'Add a QR code to save-the-dates, invitations and table cards: RSVP, wedding website, photo sharing and the calendar date. Styled to match your stationery.',
+    h1: 'Wedding QR codes',
+    lede: 'Let guests RSVP, find the venue, add the date to their calendar and share their photos, all from a small code that matches your stationery.',
+    preset: { mode: 'static', type: 'event', tpl: 'wedding' },
+    stepsTitle: 'Where to use them',
+    steps: [['Save-the-dates', 'An event code adds the date, time and place straight to guests\' calendars.'], ['Invitations and RSVPs', 'A dynamic code to your RSVP form or wedding website, so you can change the link if plans change.'], ['On the day', 'Table cards that open a shared photo album, the menu or the schedule.'], ['Thank-you cards', 'Point the same code at your photo gallery once it is ready.']],
+    tipsTitle: 'Stationery tips',
+    tips: ['Load the Wedding template, then match the colours to your palette. Keep the code darker than the paper.', 'Send the vector PDF or SVG to your stationer so it prints crisply.', 'Print it at least 2.5 cm (1 in) wide and test with older relatives\' phones.', 'Use a dynamic code for anything that may change between printing and the day.'],
+    faq: [['Can I put a QR code on wedding invitations?', 'Yes. It is a neat way to link your RSVP form or wedding website without printing a long address.'], ['Can I change the link after the invitations are printed?', 'Yes, with a dynamic code. Edit it any time and every printed invitation follows.'], ['Can the code match our wedding colours?', 'Yes. Change the colours, dot shapes and frame. Keep enough contrast so every phone can scan it.'], ['Will it still work after the wedding?', 'Yes. Codes here never expire, so you can point it at your photo gallery afterwards.']]
+  },
+
   {
     page: 'qr/wifi-qr-code-generator', crumb: 'Wi-Fi QR codes', topic: 'Wi-Fi QR codes',
     title: `Free Wi-Fi QR code generator: guests join in one scan | ${NAME}`,
