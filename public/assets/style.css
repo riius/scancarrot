@@ -84,7 +84,7 @@ code{font-family:var(--mono);font-size:.84em;background:var(--sheet);border:1px 
 
 /* hero */
 .hero{padding-top:clamp(28px,4vw,56px)}
-.herotext{max-width:1280px;margin:0 auto clamp(28px,3.4vw,44px);display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:20px 72px;align-items:end}
+.herotext{max-width:1280px;margin:0 auto clamp(28px,3.4vw,44px);display:grid;grid-template-columns:minmax(0,min(600px,44vw)) minmax(0,1fr);gap:20px clamp(40px,5vw,72px);align-items:start}
 .herotext h1{font-size:clamp(40px,5.6vw,84px)}
 .herotext h1{grid-column:1}
 /* Two-line headline: line 1 always on one row, sized from the column width; line 2 smaller with clear space above */
