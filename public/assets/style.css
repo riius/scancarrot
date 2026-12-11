@@ -413,7 +413,10 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 /* footer */
 .foot{background:var(--ink);color:#fff;padding:clamp(56px,7vw,96px) max(4vw,16px) 32px;overflow:hidden}
 .wordmark{margin:0 0 clamp(32px,4vw,56px);font:800 clamp(64px,14vw,212px)/.82 var(--sans);letter-spacing:-.065em;word-spacing:.16em;white-space:nowrap}
-.footcols{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:32px;padding-top:28px;border-top:1px solid #33363c}
+.footcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.6fr) minmax(0,.7fr);gap:32px;padding-top:28px;border-top:1px solid #33363c}
+.foot nav[aria-label="Guides"] ul{display:block;columns:3 190px;column-gap:28px}
+.foot nav[aria-label="Guides"] li{break-inside:avoid;margin-bottom:6px}
+.gsteps p{overflow-wrap:anywhere}
 .foot .mute{color:#a6abb3;max-width:360px}
 .foothead{font-weight:700;margin-bottom:12px}
 .foot ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
@@ -421,7 +424,7 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 .foot a:hover,.foot a[aria-current]{color:#fff;text-decoration:underline}
 .legal{margin:40px 0 0}
 .related .foothead{font-weight:700}
-@media(max-width:760px){.footcols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.footcols{grid-template-columns:minmax(0,1fr)}.foot nav[aria-label="Guides"] ul{columns:2 140px}}
 
 /* reveal on scroll (motion.js adds .in) */
 .js .rv{opacity:0;transform:translateY(-10px);transition:opacity .7s var(--ease),transform .7s var(--ease)}

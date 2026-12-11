@@ -54,7 +54,24 @@ const GUIDES = [
   { slug: 'qr/qr-code-size-for-print', nav: 'QR code size for print' },
   { slug: 'qr/google-review-qr-code', nav: 'Google review QR codes' },
   { slug: 'qr/qr-code-for-small-business', nav: 'QR codes for small business' },
-  { slug: 'qr/wedding-qr-code', nav: 'Wedding QR codes' }
+  { slug: 'qr/wedding-qr-code', nav: 'Wedding QR codes' },
+  { slug: 'qr/how-to-make-a-qr-code', nav: 'How to make a QR code' },
+  { slug: 'qr/url-qr-code', nav: 'Link (URL) QR codes' },
+  { slug: 'qr/pdf-qr-code', nav: 'PDF QR codes' },
+  { slug: 'qr/image-qr-code', nav: 'Image QR codes' },
+  { slug: 'qr/qr-code-with-logo', nav: 'QR codes with a logo' },
+  { slug: 'qr/svg-eps-qr-code', nav: 'SVG, EPS and high-res QR codes' },
+  { slug: 'qr/transparent-qr-code', nav: 'Transparent QR codes' },
+  { slug: 'qr/instagram-qr-code', nav: 'Instagram QR codes' },
+  { slug: 'qr/whatsapp-qr-code', nav: 'WhatsApp QR codes' },
+  { slug: 'qr/youtube-qr-code', nav: 'YouTube and video QR codes' },
+  { slug: 'qr/google-form-qr-code', nav: 'Google Form QR codes' },
+  { slug: 'qr/multiple-links-qr-code', nav: 'One QR code, many links' },
+  { slug: 'qr/email-qr-code', nav: 'Email QR codes' },
+  { slug: 'qr/sms-qr-code', nav: 'SMS QR codes' },
+  { slug: 'qr/qr-code-for-flyers', nav: 'QR codes for flyers' },
+  { slug: 'qr/qr-code-for-teachers', nav: 'QR codes for teachers' },
+  { slug: 'qr/qr-code-subscription-trap', nav: 'Spot a QR subscription trap' }
 ];
 const HOME_FAQ = [
   ['What is the difference between static and dynamic QR codes?', 'A static code stores your content (a link, Wi-Fi details, a contact) directly in the pattern. It is free and works forever, but it cannot be edited or tracked. A dynamic code stores a short link to us, so you can change where it goes and see how often it is scanned.'],
@@ -63,6 +80,10 @@ const HOME_FAQ = [
   ['Will my code still scan with colours and a logo?', 'Every preview is decoded by a real QR scanner engine as you design, at several sizes. If the check fails, add contrast, shrink the logo or raise the error correction. Always test the printed code with two different phones before a big print run.'],
   ['How big should I print it?', 'A good rule is 1 cm of code for every 10 cm of scanning distance. Codes on tables and flyers work from about 3 cm across. Window and yard signs read from a few metres away need 10 cm or more.'],
   ['Do you track the people who scan?', 'We record the approximate city, country, device type and browser of each scan. IP addresses are not stored. Unique visitors are counted with a salted hash that changes daily, so nobody can be followed from one day to the next.'],
+  ['Is this QR code generator really free?', 'Yes. Static QR codes are free and unlimited, with no sign-up, no watermark, no credit card and no expiry, in every file format. You only pay if you want dynamic codes you can edit and track, and those are paid once with no monthly fee.'],
+  ['Do QR codes expire?', 'Static codes never expire: the content is inside the pattern. Dynamic codes depend on the service behind them. Many services switch them off when a subscription or trial ends. Ours are paid once and never switched off.'],
+  ['Can I make a QR code with my logo and colours?', 'Yes. Upload your logo, pick colours, dot shapes and corners, and add a frame like SCAN ME. Every design is checked with a real scanner before you download it.'],
+  ['Can I make a QR code for a PDF, Instagram or WhatsApp?', 'Yes. Make a link QR code that points to the file or profile. Our guides walk through PDFs, images, Instagram, WhatsApp, YouTube, Google Forms and more.'],
   ['Can I get a refund?', 'Unused codes can be refunded within 30 days of purchase. Email support from the address you bought with.']
 ];
 
@@ -271,7 +292,7 @@ ${footer(page)}
 ${scripts(page)}`;
   return {
     page, out: 'index.html', priority: '1.0',
-    html: head({ page, title: `${NAME}: QR codes you pay for once, never switched off`, desc: `Free static QR codes and editable, trackable dynamic QR codes bought once. ${main.credits} for ${money(main.price)}, no subscription. Download PNG, SVG, PDF, EPS, JPG and WebP.`, jsonld: [appLd, { '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: BASE + '/', logo: BASE + '/favicon.svg' }, faqLd(HOME_FAQ)] }) + body
+    html: head({ page, title: `Free QR code generator, no subscription | ${NAME}`, desc: `Make free QR codes with no sign-up or watermark. Need to edit the link later? Dynamic QR codes are paid once, ${main.credits} for ${money(main.price)}, and never switched off. PNG, SVG, PDF and EPS.`, jsonld: [appLd, { '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: BASE + '/', logo: BASE + '/favicon.svg' }, faqLd(HOME_FAQ)] }) + body
   };
 }
 
@@ -311,6 +332,213 @@ ${scripts(page)}`;
 }
 
 const GUIDE_PAGES = [
+  {
+    page: 'qr/how-to-make-a-qr-code', crumb: 'How to make a QR code', topic: 'making a QR code',
+    title: `How to make a QR code (free, in 4 steps) | ${NAME}`,
+    desc: 'How to make a QR code for free in under a minute: choose what it opens, style it, check it scans and download it. Works for links, Wi-Fi, contacts, PDFs and more.',
+    h1: 'How to make a QR code',
+    lede: 'You can make a QR code for free in under a minute, right on this page. Pick what it should open, style it, and download a file that is ready to print or share.',
+    preset: { mode: 'static', type: 'url', tpl: 'classic' },
+    stepsTitle: 'Make one in 4 steps',
+    steps: [['Choose what it opens', 'A link, Wi-Fi network, contact card, email, text message, phone call, location or calendar event.'], ['Type the details', 'Paste your link or fill in the fields. For a static code nothing leaves your device.'], ['Make it yours', 'Pick colours, dot shapes and corners, add a SCAN ME frame, or upload your logo. Each design is checked with a real scanner.'], ['Download and test', 'PNG or JPG for screens, SVG, PDF or EPS for print. Scan the printed code with two phones before printing many.']],
+    tipsTitle: 'Before you print',
+    tips: ['If the link might change, make a dynamic code. Your first one is free.', 'Print it at least 2 cm (0.8 in) wide.', 'Keep dark dots on a light background.', 'Add a few words that say what it does, like "Scan for the menu".'],
+    faq: [['How do I make a QR code for free?', 'Choose a type above, type your link or details, style it and download. Static codes are free with no sign-up and no watermark.'], ['How do I make a QR code for a link?', 'Choose Link, paste the web address and download. Use a dynamic code if you may want to change the address later.'], ['Can I make a QR code on my phone?', 'Yes. This page works in any phone browser, and downloads go to your files or photos.'], ['Do I need an app to scan it?', 'No. iPhone and Android cameras read QR codes without an app.']]
+  },
+  {
+    page: 'qr/url-qr-code', crumb: 'Link (URL) QR codes', topic: 'link QR codes',
+    title: `URL to QR code: turn any link into a QR code | ${NAME}`,
+    desc: 'Paste any web address and get a QR code in seconds. Free static link codes with no sign-up, or dynamic link codes you can edit after printing, paid once.',
+    h1: 'Turn a link into a QR code',
+    lede: 'Paste any web address and download a QR code that opens it. Free and permanent as a static code, or editable later as a dynamic code.',
+    preset: { mode: 'static', type: 'url', tpl: 'soft' },
+    stepsTitle: 'How to make a link QR code',
+    steps: [['Copy the link', 'Open the page in your browser and copy the address from the address bar.'], ['Paste it above', 'Choose Link and paste. The preview updates as you type.'], ['Pick static or dynamic', 'Static is free and fixed forever. Dynamic lets you change the link later and counts scans.'], ['Download', 'Pick a format and print or share it.']],
+    tips: ['Use the full address, starting with https://.', 'Long links make dense codes. A dynamic code is always short and simple.', 'Check the link opens on a phone, not only on a computer.', 'Name dynamic codes after where they are printed.'],
+    faq: [['How do I convert a URL to a QR code?', 'Paste the web address into the Link field above and download the code. It takes a few seconds and is free.'], ['Can I change the link later?', 'Only with a dynamic code. Static codes keep the link they were made with.'], ['Is there a limit on scans?', 'No. Static codes and our dynamic codes have no scan limit.'], ['Will it work on every phone?', 'Yes, every modern iPhone and Android camera reads link QR codes.']]
+  },
+  {
+    page: 'qr/pdf-qr-code', crumb: 'PDF QR codes', topic: 'PDF QR codes', pricing: true,
+    title: `PDF to QR code: share any PDF with a scan | ${NAME}`,
+    desc: 'Make a QR code that opens a PDF, like a menu, brochure or price list. Put the PDF online, paste its link, and swap the file later with a dynamic code.',
+    h1: 'Make a QR code for a PDF',
+    lede: 'Menus, brochures, price lists and manuals: a QR code can open any PDF. Put the file online, paste its link here, and use a dynamic code so you can swap the file later.',
+    preset: { mode: 'dynamic', type: 'url', tpl: 'classic', frameText: 'SCAN TO VIEW' },
+    stepsTitle: 'How to make a PDF QR code',
+    steps: [['Put the PDF online', 'Upload it to your website, Google Drive or Dropbox. In Google Drive choose Share, set access to Anyone with the link, then Copy link.'], ['Paste the link here', 'Use a dynamic code, so you can point it at an updated PDF without reprinting.'], ['Style and download', 'Add a frame such as SCAN TO VIEW so people know what they will get.'], ['Test it on a phone', 'Open it on mobile data, signed out, to be sure the file is public.']],
+    tips: ['If the file is private, scanners see an access-denied page.', 'Keep PDFs small so they open quickly on phones.', 'Updating the file? Replace it, then point the dynamic code at the new link.', 'For menus, a phone-friendly page often reads better than a PDF.'],
+    faq: [['Can a QR code open a PDF?', 'Yes. The code opens a link to the PDF, so the file must be online and public.'], ['Can I change the PDF later?', 'Yes, with a dynamic code: point it at the new file without reprinting.'], ['Where should I host the PDF?', 'Your own website is best. Google Drive and Dropbox work too if sharing is set to anyone with the link.'], ['Does the PDF download or open?', 'Most phones open it in the browser, where people can save it if they want.']]
+  },
+  {
+    page: 'qr/image-qr-code', crumb: 'Image QR codes', topic: 'image QR codes',
+    title: `Image to QR code: share a photo with a scan | ${NAME}`,
+    desc: 'Make a QR code that opens a photo, flyer or gallery. Put the image online, paste its link and download your code. Free static codes, editable dynamic codes.',
+    h1: 'Make a QR code for an image',
+    lede: 'Share a photo, poster, gallery or artwork with one scan. Put the image online, paste its link, and download a QR code that opens it.',
+    preset: { mode: 'static', type: 'url', tpl: 'soft' },
+    stepsTitle: 'How to make an image QR code',
+    steps: [['Put the image online', 'Upload it to your website, a photo album or cloud storage, and set sharing to anyone with the link.'], ['Copy the link', 'Use the share link, not the address of a page you are signed in to.'], ['Paste it here', 'Use a dynamic code if you want to swap the image or gallery later.'], ['Download and test', 'Scan it on a phone that is not signed in to your account.']],
+    tips: ['A gallery or album link lets you share many photos with one code.', 'Large photos load slowly on mobile data: resize them first.', 'For events, point a dynamic code at the album and keep adding photos.', 'Want the picture inside the code? Upload it as a small logo instead.'],
+    faq: [['Can a QR code hold an image?', 'Not directly: images are too big. The code opens a link to the image, which is how every image QR code works.'], ['Can I put a picture in the middle of the code?', 'Yes. Upload it as a logo in the Frame & logo step.'], ['Can I change the image later?', 'Yes, with a dynamic code.'], ['Is this free?', 'Static image codes are free with no sign-up.']]
+  },
+  {
+    page: 'qr/qr-code-with-logo', crumb: 'QR codes with a logo', topic: 'QR codes with logos',
+    title: `Free QR code generator with logo and colours | ${NAME}`,
+    desc: 'Add your logo to a QR code for free. Choose colours, dot shapes, corners and a SCAN ME frame. Every design is checked with a real scanner before you download.',
+    h1: 'QR code with your logo',
+    lede: 'Make a branded QR code for free: upload your logo, match your colours, pick dot shapes and add a frame. Each design is checked with a real scanner, so it still works.',
+    preset: { mode: 'static', type: 'url', tpl: 'coral' },
+    stepsTitle: 'How to add a logo to a QR code',
+    steps: [['Enter your link or details', 'Choose what the code opens first.'], ['Upload your logo', 'In Frame & logo, choose Upload your logo. PNG, JPG, SVG or WebP all work. Keep it simple and square.'], ['Match your brand', 'In Style, set your colours, dot shapes and corner shapes, or start from a ready-made look.'], ['Check and download', 'If the scan check warns you, shrink the logo or add contrast, then download.']],
+    tipsTitle: 'Keep it scannable',
+    tips: ['Keep the logo small, about a fifth of the code\'s width.', 'Keep the code darker than the background.', 'Leave the white plate behind the logo turned on for busy logos.', 'Coloured codes print best in vector formats: SVG, PDF or EPS.'],
+    faq: [['Can I add a logo to a QR code for free?', 'Yes. Logos, colours and frames are free on static codes, with no sign-up and no watermark.'], ['Will a logo stop it scanning?', 'Not if it is small. QR codes have built-in error correction, and we check every design with a real scanner.'], ['Can I use colours?', 'Yes. Any colours work as long as the dots are clearly darker than the background.'], ['Can I add SCAN ME text?', 'Yes. Pick a frame and type your own call to action.']]
+  },
+  {
+    page: 'qr/svg-eps-qr-code', crumb: 'SVG, EPS and high-res QR codes', topic: 'print-ready QR code files',
+    title: `SVG, EPS and high resolution QR code generator | ${NAME}`,
+    desc: 'Download QR codes as SVG, EPS or PDF vector files, or PNG up to 4096 pixels. Free, with no sign-up. Print-ready for designers, print shops and signs.',
+    h1: 'SVG, EPS and high resolution QR codes',
+    lede: 'Designers and print shops need vector files. Download any code as SVG, EPS or PDF, which stay sharp at any size, or as a PNG up to 4096 pixels. All free.',
+    preset: { mode: 'static', type: 'url', tpl: 'classic' },
+    stepsTitle: 'Which file to use',
+    steps: [['SVG', 'For websites, design tools like Figma, Illustrator and Canva, and laser or vinyl cutters.'], ['EPS', 'The classic format many print shops and sign makers ask for.'], ['PDF', 'Easy to send to any printer, and vector inside, so it scales cleanly.'], ['PNG or JPG', 'For screens, social media and home printing. Set the size up to 4096 px before downloading.']],
+    tips: ['Vector files never blur, from business cards to billboards.', 'Use Download all formats for one zip with every file.', 'PNG keeps a transparent background; JPG does not.', 'Send your printer the vector file, not a screenshot.'],
+    faq: [['How do I get a high resolution QR code?', 'Download SVG, EPS or PDF for unlimited sharpness, or set PNG to up to 4096 pixels.'], ['Is the SVG or EPS download free?', 'Yes. Every format is free for static codes.'], ['Which format do print shops want?', 'Usually EPS or PDF. SVG works for most design software.'], ['Can I edit the SVG?', 'Yes. Open it in a vector editor to recolour or place it in your layout.']]
+  },
+  {
+    page: 'qr/transparent-qr-code', crumb: 'Transparent QR codes', topic: 'transparent QR codes',
+    title: `Transparent QR code PNG and SVG, free | ${NAME}`,
+    desc: 'Download a QR code with a transparent background as PNG or SVG, ready to place on any design. Free, no sign-up, checked to scan before you download.',
+    h1: 'Transparent QR codes',
+    lede: 'Place your code on posters, packaging and slides without a white box. Turn on a transparent background and download a PNG or SVG.',
+    preset: { mode: 'static', type: 'url', tpl: 'classic', transparent: true },
+    stepsTitle: 'How to make one',
+    steps: [['Enter your content', 'Choose what the code opens.'], ['Turn on transparency', 'In Style, tick Transparent background. The preview shows a checkerboard behind the code.'], ['Choose dark dots', 'The background you place it on must be light, so keep the dots dark.'], ['Download PNG or SVG', 'Both keep the transparency. JPG fills it with white.']],
+    tips: ['Only place transparent codes on light, plain backgrounds.', 'Busy photos behind a code stop it scanning.', 'Leave clear space around the code on your design.', 'Test the final design, not just the code on its own.'],
+    faq: [['How do I make a QR code with a transparent background?', 'Tick Transparent background in the Style step, then download PNG or SVG.'], ['Which formats keep transparency?', 'PNG and SVG. JPG cannot be transparent.'], ['Will it still scan?', 'Yes, on a light, plain background with good contrast.'], ['Is it free?', 'Yes, with no sign-up and no watermark.']]
+  },
+  {
+    page: 'qr/instagram-qr-code', crumb: 'Instagram QR codes', topic: 'Instagram QR codes', pricing: true,
+    title: `Instagram QR code generator, free and custom | ${NAME}`,
+    desc: 'Make a QR code that opens your Instagram profile. Add your logo and colours, print it on cards, counters and packaging, and track scans with a dynamic code.',
+    h1: 'Instagram QR code',
+    lede: 'Turn shoppers and diners into followers. A code on your counter, packaging or business card opens your Instagram profile in one scan.',
+    preset: { mode: 'dynamic', type: 'url', tpl: 'coral', frameText: 'FOLLOW US' },
+    stepsTitle: 'How to make an Instagram QR code',
+    steps: [['Copy your profile link', 'It is instagram.com/ followed by your username, for example https://instagram.com/yourshop.'], ['Paste it here', 'A dynamic code counts scans, so you can see if it brings followers.'], ['Make it look like you', 'Add your logo, brand colours and a FOLLOW US frame.'], ['Print it where people wait', 'Counters, tables, receipts, bags and windows.']],
+    tips: ['Instagram has its own QR feature too; ours adds your branding, print files and scan counts.', 'Change it to a link page later to show all your social accounts.', 'Put it where people have a moment to scan.', 'Say why to follow: offers, new stock, behind the scenes.'],
+    faq: [['How do I make a QR code for my Instagram?', 'Paste your profile link (instagram.com/yourname) above, style it and download.'], ['Can I track how many people scan it?', 'Yes, with a dynamic code: scans are counted by day, city and device.'], ['Can it open a post instead?', 'Yes. Paste the post link instead of your profile link.'], ['Can I add my logo?', 'Yes, in the Frame & logo step.']]
+  },
+  {
+    page: 'qr/whatsapp-qr-code', crumb: 'WhatsApp QR codes', topic: 'WhatsApp QR codes',
+    title: `WhatsApp QR code: start a chat in one scan | ${NAME}`,
+    desc: 'Make a QR code that opens a WhatsApp chat with your business, with an optional ready-typed message. Free, no sign-up, ready to print.',
+    h1: 'WhatsApp QR code',
+    lede: 'Let customers message you without saving your number. One scan opens a WhatsApp chat with you, with a ready-typed message if you like.',
+    preset: { mode: 'static', type: 'url', tpl: 'soft', frameText: 'CHAT WITH US' },
+    stepsTitle: 'How to make a WhatsApp QR code',
+    steps: [['Build your chat link', 'Type https://wa.me/ then your full number with country code and no plus sign or spaces, for example https://wa.me/15551234567.'], ['Add a message (optional)', 'Add ?text= and your message, for example https://wa.me/15551234567?text=Hi%2C%20I%27d%20like%20to%20book. Use %20 for spaces.'], ['Paste it here', 'Use the Link type and check the preview opens WhatsApp on your phone.'], ['Print it', 'Shop windows, flyers, vans, cards and receipts.']],
+    tips: ['Test the link on your own phone before printing.', 'WhatsApp Business also offers its own short link you can paste here.', 'Use a dynamic code if the number might change.', 'A frame like CHAT WITH US gets more scans than a bare code.'],
+    faq: [['How do I make a WhatsApp QR code?', 'Make a link like https://wa.me/15551234567 with your number, paste it into the Link field and download.'], ['Can I add a pre-filled message?', 'Yes. Add ?text= and your message to the link.'], ['Do people need to save my number?', 'No. The scan opens a chat straight away.'], ['Is it free?', 'Yes, as a static code with no sign-up.']]
+  },
+  {
+    page: 'qr/youtube-qr-code', crumb: 'YouTube and video QR codes', topic: 'video QR codes', pricing: true,
+    title: `YouTube and video QR code generator | ${NAME}`,
+    desc: 'Make a QR code that plays a YouTube or other video: product demos, tutorials, tours and messages. Start at any moment, and swap the video later with a dynamic code.',
+    h1: 'YouTube and video QR codes',
+    lede: 'Put a video on paper: product demos, how-to guides, property tours or a thank-you message. One scan and it plays.',
+    preset: { mode: 'dynamic', type: 'url', tpl: 'classic', frameText: 'WATCH VIDEO' },
+    stepsTitle: 'How to make a video QR code',
+    steps: [['Copy the video link', 'On YouTube choose Share and copy the link. Vimeo and other sites work the same way.'], ['Start at a moment (optional)', 'Add ?t=90 to a youtu.be link to start at 1 minute 30 seconds.'], ['Paste it here', 'Use a dynamic code so you can swap in a new video without reprinting.'], ['Add a frame', 'WATCH VIDEO tells people what they will get.']],
+    tips: ['Keep videos short for people scanning on the go.', 'Unlisted YouTube videos work and stay off search.', 'Use dynamic codes on packaging, so you can update the demo.', 'Tell people if the video has sound.'],
+    faq: [['How do I make a QR code for a YouTube video?', 'Copy the video\'s share link, paste it above and download.'], ['Can the video start at a certain time?', 'Yes. Add ?t= and the number of seconds to the link.'], ['Can I change the video later?', 'Yes, with a dynamic code.'], ['Does it work for private videos?', 'Only if viewers have access. Unlisted videos are the easiest option.']]
+  },
+  {
+    page: 'qr/google-form-qr-code', crumb: 'Google Form QR codes', topic: 'Google Form QR codes',
+    title: `Google Form QR code for sign-ups and quizzes | ${NAME}`,
+    desc: 'Make a QR code for a Google Form: sign-up sheets, quizzes, surveys, RSVPs and feedback. Free, no sign-up, ready for slides, posters and handouts.',
+    h1: 'Google Form QR code',
+    lede: 'Sign-ups, quizzes, surveys and feedback forms: put a code on a slide, poster or handout and people fill in your Google Form on their phones.',
+    preset: { mode: 'static', type: 'url', tpl: 'soft', frameText: 'SCAN TO SIGN UP' },
+    stepsTitle: 'How to make a Google Form QR code',
+    steps: [['Open your form', 'In Google Forms, click Send, then the link icon.'], ['Copy the link', 'Tick Shorten URL for a simpler code, then Copy.'], ['Paste it here', 'Choose Link, paste and style your code.'], ['Show it or print it', 'Download PNG for slides or PDF for printed handouts.']],
+    tips: ['Check the form is not limited to your organisation if guests will use it.', 'Shortened links make cleaner, easier-to-scan codes.', 'A dynamic code lets you reuse one printed code for next term\'s form.', 'Put the code big on slides so the back row can scan.'],
+    faq: [['How do I make a QR code for a Google Form?', 'Click Send in your form, copy the link, paste it into the Link field above and download.'], ['Can people fill it in on their phones?', 'Yes. Google Forms work in any phone browser.'], ['Can I reuse the code for a new form?', 'Yes, with a dynamic code you can point it at a new form.'], ['Is it free?', 'Yes, static codes are free with no sign-up.']]
+  },
+  {
+    page: 'qr/multiple-links-qr-code', crumb: 'One QR code, many links', topic: 'multi-link QR codes', pricing: true,
+    title: `QR code with multiple links | ${NAME}`,
+    desc: 'Put several links behind one QR code: a mobile page with buttons for your menu, booking, socials and reviews. Edit the buttons any time, paid once.',
+    h1: 'One QR code, many links',
+    lede: 'A QR code can only hold one link, so make it a good one: a mobile page with a button for each thing people need. Menu, booking, socials, reviews and more.',
+    preset: { mode: 'dynamic', type: 'links', tpl: 'coral' },
+    stepsTitle: 'How to make a multi-link QR code',
+    steps: [['Choose Link page', 'In the dynamic options, pick Link page.'], ['Add your buttons', 'Give each a label and a link: Menu, Book a table, Instagram, Leave a review.'], ['Add a title and colour', 'Your business name, a short description and your brand colour.'], ['Download and print', 'Edit the buttons any time; the printed code never changes.']],
+    tips: ['Put the most-used button first.', 'Keep labels short, like "See the menu".', 'Update seasonal buttons without reprinting.', 'Check the scan stats to see what people want.'],
+    faq: [['Can one QR code have multiple links?', 'Yes. It opens a mobile page with a button for each link.'], ['Can I change the links later?', 'Yes, at any time, with no reprinting.'], ['Does it cost monthly?', 'No. Link pages use a dynamic code, paid once and never switched off.'], ['Is the page mobile friendly?', 'Yes, it is made for phones.']]
+  },
+  {
+    page: 'qr/email-qr-code', crumb: 'Email QR codes', topic: 'email QR codes',
+    title: `Email QR code generator, pre-filled emails | ${NAME}`,
+    desc: 'Make a QR code that opens a new email with the address, subject and message already filled in. Free, no sign-up, for feedback, support and orders.',
+    h1: 'Email QR code',
+    lede: 'One scan opens a new email to you with the subject and message already written. Great for feedback, support, quotes and orders.',
+    preset: { mode: 'static', type: 'email', tpl: 'classic' },
+    stepsTitle: 'How to make an email QR code',
+    steps: [['Choose Email', 'In the static options, pick Email.'], ['Fill in the details', 'Your address, a subject like "Quote request", and an optional starting message.'], ['Style it', 'Add a frame like EMAIL US.'], ['Download and test', 'Scan it: your phone\'s mail app should open with everything filled in.']],
+    tips: ['Use a subject that tells you where the scan came from.', 'Keep the message short so the code stays simple.', 'People can still edit the email before sending.', 'Use a shared inbox if several people answer.'],
+    faq: [['How do I make an email QR code?', 'Choose Email, type the address, subject and message, then download.'], ['Does it send the email automatically?', 'No. It opens a draft that the person sends themselves.'], ['Is it free?', 'Yes, with no sign-up.'], ['Does it work on all phones?', 'Yes, it opens the phone\'s default mail app.']]
+  },
+  {
+    page: 'qr/sms-qr-code', crumb: 'SMS QR codes', topic: 'SMS QR codes',
+    title: `SMS QR code generator: send a text in one scan | ${NAME}`,
+    desc: 'Make a QR code that opens a text message to your number with the words already typed. Free, no sign-up, for sign-ups, entries, bookings and support.',
+    h1: 'SMS QR code',
+    lede: 'One scan opens a text message to your number with the words already typed. Use it for sign-ups, entries, bookings and quick support.',
+    preset: { mode: 'static', type: 'sms', tpl: 'classic' },
+    stepsTitle: 'How to make an SMS QR code',
+    steps: [['Choose SMS', 'In the static options, pick SMS.'], ['Add your number and message', 'Use the full number with country code and a short message like "JOIN".'], ['Style it', 'Add a frame like TEXT US.'], ['Download and test', 'Scan it: the messages app should open ready to send.']],
+    tips: ['Keep the message short and clear.', 'Tell people what they get for texting.', 'Standard text rates may apply for the sender.', 'Use a number someone actually answers.'],
+    faq: [['How do I make a QR code that sends a text?', 'Choose SMS, enter the number and message, and download.'], ['Does it send automatically?', 'No. It opens a ready message that the person sends.'], ['Does it work on iPhone and Android?', 'Yes.'], ['Is it free?', 'Yes, with no sign-up.']]
+  },
+  {
+    page: 'qr/qr-code-for-flyers', crumb: 'QR codes for flyers', topic: 'QR codes on flyers', pricing: true,
+    title: `QR codes for flyers and posters that people scan | ${NAME}`,
+    desc: 'Put a QR code on flyers and posters that people actually scan: where to place it, what size to print, what to link to, and how to track which flyer works.',
+    h1: 'QR codes for flyers and posters',
+    lede: 'A good flyer code gets scanned. Place it well, print it big enough, say what it does, and use a dynamic code so you know which flyer works.',
+    preset: { mode: 'dynamic', type: 'url', tpl: 'coral', frameText: 'SCAN FOR DETAILS' },
+    stepsTitle: 'Make flyer codes that work',
+    steps: [['Link to one clear action', 'Book, buy, sign up or see the full details. A mobile-friendly page, not a slow PDF.'], ['Print it big enough', 'At least 3 cm (1.2 in) on flyers, 8 cm (3 in) or more on posters.'], ['Say what it does', 'A frame like SCAN FOR DETAILS beats a bare code.'], ['Track each batch', 'Give each flyer run or location its own dynamic code and compare scans.']],
+    tips: ['Bottom right is where eyes land last, ready to act.', 'Avoid glossy paper under bright lights.', 'Keep a white margin around the code.', 'Send the printer a vector file: SVG, PDF or EPS.'],
+    faq: [['Where should a QR code go on a flyer?', 'Near the call to action, usually the bottom right, with a short line saying what it does.'], ['How big should it be?', 'At least 3 cm (1.2 in) on a flyer and larger on posters read from a distance.'], ['How do I know if my flyers work?', 'Use a dynamic code per batch and compare the scan counts.'], ['Can I change the link after printing?', 'Yes, with a dynamic code.']]
+  },
+  {
+    page: 'qr/qr-code-for-teachers', crumb: 'QR codes for teachers', topic: 'QR codes in the classroom',
+    title: `QR codes for teachers and classrooms, free | ${NAME}`,
+    desc: 'Free QR codes for teachers: link worksheets, videos, Google Forms and reading lists, make classroom scavenger hunts, and share Wi-Fi. No sign-up, no watermark.',
+    h1: 'QR codes for teachers',
+    lede: 'Save class time: students scan to open the worksheet, video, quiz or reading list. Free static codes, no sign-up, no ads in the way.',
+    preset: { mode: 'static', type: 'url', tpl: 'soft' },
+    stepsTitle: 'Classroom ideas',
+    steps: [['Quizzes and exit tickets', 'Link a Google Form on your slide or worksheet.'], ['Videos and audio', 'Link a lesson video, a read-aloud or listening practice.'], ['Scavenger hunts', 'Make a code per station with a clue or question as text.'], ['Parent nights and newsletters', 'Link sign-up sheets, calendars and class pages.']],
+    tips: ['Text codes work without internet: great for hunts.', 'Show codes large on the board so the back row can scan.', 'Use a dynamic code for a class page you update all year.', 'Check school sharing settings so students can open the links.'],
+    faq: [['Are these QR codes free for teachers?', 'Yes. Static codes are free with no sign-up and no watermark.'], ['Can students scan without an app?', 'Yes, with the phone or tablet camera.'], ['Can a QR code work offline?', 'Text codes do. Links need internet.'], ['Can I print many codes at once?', 'Yes. Download each and place them on one page in your document.']]
+  },
+  {
+    page: 'qr/qr-code-subscription-trap', crumb: 'Spot a QR subscription trap', topic: 'QR code subscription traps', pricing: true,
+    title: `How to spot a QR code subscription trap | ${NAME}`,
+    desc: 'Some "free" QR generators start a trial and switch printed codes off when it ends. Learn the warning signs, how to cancel and how to keep codes working.',
+    h1: 'Spot a QR code subscription trap',
+    lede: 'Some "free" QR generators make your code depend on their service, start a short trial, and switch the code off unless you subscribe. Here is how to spot it, and what to do if it happened to you.',
+    preset: { mode: 'static', type: 'url', tpl: 'classic' },
+    stepsTitle: 'Warning signs',
+    steps: [['You must sign up before downloading', 'Free tools that are really free let you download straight away.'], ['A card is needed for a "free trial"', 'The trial often turns into a monthly or yearly plan unless you cancel in time.'], ['Every code is dynamic by default', 'Scan your code: if it opens their address first instead of yours, it depends on them staying paid.'], ['Pricing is hard to find', 'Look for a clear price before you print anything.']],
+    tipsTitle: 'If it already happened',
+    tips: ['Check your account\'s billing or subscription page and cancel before the next renewal.', 'Read the provider\'s refund terms, then ask their support for a refund if you were billed unexpectedly.', 'Contact your bank or card issuer if a charge was not authorised.', 'Replace dead codes with a static code or a pay-once dynamic code.'],
+    faq: [['Why did my free QR code stop working?', 'It was probably a dynamic code tied to a trial or subscription that ended. Static codes cannot be switched off.'], ['How do I cancel a QR code subscription?', 'Sign in to the provider, open billing or subscription settings and cancel before the renewal date. Contact their support if you cannot find it.'], ['Is ScanCarrot a subscription?', 'No. Static codes are free, and dynamic codes are paid once and never switched off.'], ['How can I check what my code opens?', 'Scan it and look at the address your phone shows before it opens.']]
+  },
   {
     page: 'qr/free-qr-code-generator-no-sign-up', crumb: 'Free QR codes, no sign-up', topic: 'free QR codes',
     title: `Free QR code generator, no sign-up and no watermark | ${NAME}`,

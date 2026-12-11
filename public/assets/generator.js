@@ -494,6 +494,7 @@
           S.mode = pr.mode === 'dynamic' ? 'dynamic' : 'static'; S.type = pr.type || 'url';
           if (pr.tpl) { const t = TEMPLATES.find(x => x.id === pr.tpl); if (t) Object.assign(S.design, { frameColor: '#111111', frameText: 'SCAN ME', frameTextColor: '#ffffff', logoPlate: true, transparent: false, bgRadius: 0, ecl: 'auto' }, JSON.parse(JSON.stringify(t.d))); }
           if (pr.frameText) S.design.frameText = String(pr.frameText).slice(0, 24);
+          if (pr.transparent) S.design.transparent = true;
           if (pr.logo === null) S.design.logo = null; else if (pr.logo && IC[pr.logo]) S.design.logo = { key: pr.logo };
           if (!types().some(t => t.id === S.type)) S.type = types()[0].id;
         } catch { /* ignore */ }
