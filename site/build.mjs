@@ -94,6 +94,7 @@ const HOME_FAQ = [
   ['Will my code still scan with colours and a logo?', 'Every preview is decoded by a real QR scanner engine as you design, at several sizes. If the check fails, add contrast, shrink the logo or raise the error correction. Always test the printed code with two different phones before a big print run.'],
   ['How big should I print it?', 'A good rule is 1 cm of code for every 10 cm of scanning distance. Codes on tables and flyers work from about 3 cm across. Window and yard signs read from a few metres away need 10 cm or more.'],
   ['Do you track the people who scan?', 'We record the approximate city, country, device type and browser of each scan. IP addresses are not stored. Unique visitors are counted with a salted hash that changes daily, so nobody can be followed from one day to the next.'],
+  ['How many QR codes can I make?', 'As many as you want. Static QR codes are unlimited: there is no daily cap, no account and no watermark, so you can make one code or five hundred in the same sitting and download every one. Dynamic codes are the only ones that are counted, because each one keeps a short link running for you, and those come in packs you buy once.'],
   ['Is this QR code generator really free?', 'Yes. Static QR codes are free and unlimited, with no sign-up, no watermark, no credit card and no expiry, in every file format. You only pay if you want dynamic codes you can edit and track, and those are paid once with no monthly fee.'],
   ['Do QR codes expire?', 'Static codes never expire: the content is inside the pattern. Dynamic codes depend on the service behind them. Many services switch them off when a subscription or trial ends. Ours are paid once and never switched off.'],
   ['Can I make a QR code with my logo and colours?', 'Yes. Upload your logo, pick colours, dot shapes and corners, and add a frame like SCAN ME. Every design is checked with a real scanner before you download it.'],
@@ -102,6 +103,21 @@ const HOME_FAQ = [
 ];
 
 /* ---------- partials ---------- */
+const RESOURCES = [
+  { slug: 'qr/how-to-make-a-qr-code', nav: 'How to make a QR code' },
+  { slug: 'qr/free-qr-code-generator-no-sign-up', nav: 'Free unlimited QR codes' },
+  { slug: 'qr/static-vs-dynamic-qr-code', nav: 'Static vs dynamic codes' },
+  { slug: 'qr/qr-code-with-logo', nav: 'QR codes with a logo' },
+  { slug: 'qr/restaurant-menu-qr-code', nav: 'Menu QR codes' },
+  { slug: 'qr/wifi-qr-code-generator', nav: 'Wi-Fi QR codes' },
+  { slug: 'qr/qr-code-tracking', nav: 'Scan tracking' },
+  { slug: 'qr/qr-code-not-scanning', nav: 'Code will not scan' },
+  { slug: 'qr/edit-qr-code-after-printing', nav: 'Edit after printing' },
+  { slug: 'qr/qr-code-subscription-trap', nav: 'Spot a subscription trap' },
+  { slug: 'qr/svg-eps-qr-code', nav: 'SVG, EPS and print files' },
+  { slug: 'qr/business-card-qr-code', nav: 'Business card codes' }
+];
+
 function head({ page, title, desc, jsonld = [], noindex = false }) {
   const canon = page === '' ? BASE + '/' : abs(page);
   return `<!DOCTYPE html>
@@ -171,9 +187,12 @@ function footer(page) {
   <div class="wrap">
     <div class="footmark"><p class="wordmark" aria-hidden="true">Print once.</p><div class="footcarrot fqhost" aria-hidden="true"><div class="fcb">${mascot('fc')}</div></div></div>
     <div class="footcols">
-      <div><p class="foothead">${esc(NAME)}</p><p class="mute">QR codes for small businesses. Static codes are free. Dynamic codes are bought once and never switched off.</p></div>
-      <nav aria-label="Guides"><p class="foothead">Guides</p><ul>${GUIDES.map(g => `<li><a href="${href(page, g.slug)}"${g.slug === page ? ' aria-current="page"' : ''}>${esc(g.nav)}</a></li>`).join('')}</ul></nav>
-      <nav aria-label="Company"><p class="foothead">Company</p><ul><li><a href="${href(page, 'pledge')}">Forever Pledge</a></li><li><a href="${href(page, '#pricing')}">Pricing</a></li><li><a href="${href(page, '#faq')}">Questions</a></li><li><a href="${href(page, '#dashboard')}">Your dashboard</a></li>${ARTIFACT ? '' : `<li><a href="${page === '404' ? '/report' : '../'.repeat(page.split('/').length - 1) + 'report'}">Report a suspicious code</a></li>`}</ul></nav>
+      <div class="footabout"><p class="foothead">About ${esc(NAME)}</p>
+        <p class="mute">${esc(NAME)} was built so a cafe, a shop or a landlord can use QR codes without renting them. Static codes are free and unlimited: the link lives inside the pattern, so nobody can switch one off, not even us.</p>
+        <p class="mute">When you need a code you can edit after it is printed, you buy it once instead of paying every month. That is the whole idea, and the <a href="${href(page, 'pledge')}">Forever Pledge</a> puts it in writing.</p>
+      </div>
+      <nav aria-label="Resources"><p class="foothead">Resources</p><ul>${RESOURCES.map(g => `<li><a href="${href(page, g.slug)}"${g.slug === page ? ' aria-current="page"' : ''}>${esc(g.nav)}</a></li>`).join('')}</ul></nav>
+      <nav aria-label="Company"><p class="foothead">Company</p><ul><li><a href="${href(page, '#what')}">What is a QR code?</a></li><li><a href="${href(page, 'pledge')}">Forever Pledge</a></li><li><a href="${href(page, '#pricing')}">Pricing</a></li><li><a href="${href(page, '#faq')}">Questions</a></li><li><a href="${href(page, '#dashboard')}">Your dashboard</a></li>${ARTIFACT ? '' : `<li><a href="${page === '404' ? '/report' : '../'.repeat(page.split('/').length - 1) + 'report'}">Report a suspicious code</a></li>`}</ul></nav>
     </div>
     <p class="mute small legal">© <span id="yr">2026</span> ${esc(NAME)}. No subscriptions, ever.</p>
   </div>
@@ -202,6 +221,108 @@ function plans(page) {
   const per = p => money(Math.round(p.price / p.credits));
   const freeCard = `<div class="plan free"><h3>Static</h3><p class="price">Free</p><p class="per">forever, unlimited</p><ul><li>Links, Wi-Fi, contacts, events and more</li><li>Every style, frame and logo</li><li>PNG, SVG, PDF, EPS, JPG, WebP</li><li>No account, no watermark</li></ul><a class="btn wide" href="${href(page, '#create')}"><span>Make a static code</span></a></div>`;
   return `<div class="plans" id="plans">${freeCard}${PACKS.map(p => `<div class="plan${p.best ? ' best' : ''}">${p.best ? '<span class="tag">Best value</span>' : ''}<h3>${esc(p.name)}</h3><p class="price">${money(p.price)}</p><p class="per">${p.credits > 1 ? `${per(p)} per code, ` : ''}paid once</p><ul><li>${p.credits} dynamic code${p.credits > 1 ? 's' : ''} that never expire${p.credits > 1 ? '' : 's'}</li><li>Edit the destination any time</li><li>Scan stats and CSV export</li><li>Link pages and contact cards</li></ul><button class="btn ${p.best ? 'primary' : ''} wide" data-buy="${esc(p.id)}"><span>Buy ${esc(p.name.toLowerCase())}</span></button></div>`).join('')}</div>`;
+}
+
+
+const LUCIDE = JSON.parse(fs.readFileSync(new URL('./lucide.json', import.meta.url), 'utf8'));
+
+function whatIs(page) {
+  return `<section id="what" class="band whatis" aria-labelledby="whatTitle">
+    <div class="wrap whatgrid">
+      <div>
+        <h2 id="whatTitle">What is a QR code?</h2>
+        <p class="lede">A QR code is a square barcode that any phone camera can read. The pattern holds a web address, Wi-Fi login, contact card or short message, so one scan takes someone straight there with nothing to type and no app to install.</p>
+        <p>Static codes keep that content inside the pattern itself, which is why they are free, unlimited and impossible to switch off. Dynamic codes hold a short link instead, so you can point the same printed code somewhere new whenever you like.</p>
+        <p class="whatcta"><a class="btn primary" href="${href(page, '#create')}"><span>Make a free code</span></a><a class="plain" href="${href(page, 'qr/what-is-a-qr-code')}">How QR codes work</a></p>
+      </div>
+      <dl class="whatfacts">
+        <div><dt>Unlimited</dt><dd>static codes, free forever, with no account and no watermark</dd></div>
+        <div><dt>9 types</dt><dd>link, Wi-Fi, contact, email, text, call, location, event and plain text</dd></div>
+        <div><dt>6 formats</dt><dd>PNG, JPG, WebP, and vector SVG, PDF and EPS for print shops</dd></div>
+      </dl>
+    </div>
+  </section>`;
+}
+
+function benefits(page) {
+  const T = [
+    ['Unlimited and free', '<path d="M7.5 15.5a3.5 3.5 0 1 1 0-7c3.5 0 5.5 7 9 7a3.5 3.5 0 1 0 0-7c-3.5 0-5.5 7-9 7z"/>',
+      'Make as many static codes as you want',
+      'There is no cap, no account and no watermark. Static codes store your link or details inside the pattern, so they cost nothing to make and nothing to keep. Download every one in six file formats.',
+      ['No sign-up and no credit card', 'Unlimited downloads, every format', 'Nothing you type leaves your device'], 'qr/free-qr-code-generator-no-sign-up'],
+    ['Your logo and colours', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3.4M12 17.4V21M3 12h3.4M17.6 12H21"/>',
+      'Branded codes that still scan',
+      'Upload your logo, set your colours, pick dot and corner shapes, and add a frame like SCAN ME. Every design is read back with a real scanner before you download it, so a logo never quietly breaks your code.',
+      ['Logo in PNG, JPG, SVG or WebP', 'Colours, dot shapes and frames', 'Checked with a real scanner'], 'qr/qr-code-with-logo'],
+    ['Scan tracking', '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
+      'See whether your printing worked',
+      'Dynamic codes count every scan by day, city and phone type, so you can tell which flyer, window or table actually brings people in. Give each placement its own code and compare them.',
+      ['Scans by day, city and device', 'A separate code per placement', 'No monthly fee for statistics'], 'qr/qr-code-tracking'],
+    ['Never switched off', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.4l3.4 2"/>',
+      'Codes that outlive the trial',
+      'Static codes cannot be switched off by anyone, including us. Dynamic codes are paid once and carry the Forever Pledge, so a printed code does not stop working because a subscription lapsed.',
+      ['No expiry dates, no scan limits', 'Paid once, not rented monthly', 'Covered by the Forever Pledge'], 'pledge']
+  ];
+  const tabs = T.map(([label, icon], i) => `<input class="vh btab" type="radio" name="bentab" id="bentab${i}"${i === 0 ? ' checked' : ''}>`).join('');
+  const labels = T.map(([label, icon], i) => `<label class="benlabel" for="bentab${i}"><span class="benico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></span>${esc(label)}</label>`).join('');
+  const panels = T.map(([label, icon, head, body, pts, link]) => `<article class="benpanel"><h3>${esc(head)}</h3><p>${esc(body)}</p><ul class="benpts">${pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul><a class="plain" href="${href(page, link)}">Read more</a></article>`).join('');
+  return `<section id="benefits" class="band benefits" aria-labelledby="benTitle">
+    <div class="wrap">
+      <div class="sechead"><h2 id="benTitle">A free QR code generator with no limits attached.</h2><p class="lede">Everything below is included from the first code you make. Pick a tab to see how it works.</p></div>
+      <div class="bentabs">${tabs}<div class="benlist">${labels}</div><div class="benpanels">${panels}</div></div>
+    </div>
+  </section>`;
+}
+
+function trust(page) {
+  const C = [
+    ['Safe', '<path d="M12 3l7.5 3v6c0 4.4-3.1 7.6-7.5 9-4.4-1.4-7.5-4.6-7.5-9V6z"/><path d="M9.2 12.2l2 2 3.6-3.8"/>',
+      'Links are checked for scams and phishing, and anyone can report a code. Codes used for fraud or malware are taken down.'],
+    ['Private', '<rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.3a4 4 0 0 1 8 0v3.2"/>',
+      'Static codes are built in your browser, so nothing you type is uploaded. Scans are counted in totals, not tied to people.'],
+    ['Fast', '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>',
+      'Pages and redirects are served from Cloudflare’s global network, close to whoever is scanning, so codes open in a blink.'],
+    ['Flexible', '<path d="M4 7h10M4 12h16M4 17h7"/><circle cx="18.5" cy="7" r="2"/><circle cx="13.5" cy="17" r="2"/>',
+      'Nine code types, six file formats, your own logo, colours, dot shapes and frames, and link pages that hold many destinations.'],
+    ['Reliable', '<path d="M3.5 12a8.5 8.5 0 0 1 14.6-5.9L21 9"/><path d="M21 4.5V9h-4.5"/><path d="M20.5 12a8.5 8.5 0 0 1-14.6 5.9L3 15"/><path d="M3 19.5V15h4.5"/>',
+      'No expiry dates and no scan limits. A static code keeps working even if this website disappears tomorrow.'],
+    ['Scalable', '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',
+      'Unlimited static codes cost nothing, and dynamic codes come in packs you buy once, so printing more never raises a monthly bill.']
+  ];
+  return `<section class="band trust" aria-labelledby="trustTitle">
+    <div class="wrap">
+      <div class="sechead"><h2 id="trustTitle">Built for shops, not for billing departments.</h2><p class="lede">No contracts, no seats and no renewal dates. Just codes that keep working.</p></div>
+      <ul class="trustgrid">${C.map(([t, ic, d]) => `<li class="tcard"><h3><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ul>
+    </div>
+  </section>`;
+}
+
+function places(page) {
+  const P = [
+    ['utensils-crossed', 'Restaurants and cafes', 'Menus on tables, windows and takeaway bags.', 'qr/restaurant-menu-qr-code'],
+    ['house', 'Real estate', 'Yard signs and flyers that follow each listing.', 'qr/real-estate-qr-code'],
+    ['heart', 'Weddings', 'RSVPs, galleries and day-of details.', 'qr/wedding-qr-code'],
+    ['ticket', 'Events and tickets', 'Add to calendar, buy tickets, see the schedule.', 'qr/event-qr-code'],
+    ['wifi', 'Guest Wi-Fi', 'Visitors join in one scan, no typing.', 'qr/wifi-qr-code-generator'],
+    ['tag', 'Shops and coupons', 'Offers on receipts, shelves and windows.', 'qr/coupon-qr-code'],
+    ['contact', 'Business cards', 'Save your contact details in one scan.', 'qr/business-card-qr-code'],
+    ['file-image', 'Flyers and posters', 'Turn a glance into a booking or sign-up.', 'qr/qr-code-for-flyers'],
+    ['package', 'Product packaging', 'Manuals, reorders and how-to videos.', 'qr/qr-code-for-small-business'],
+    ['truck', 'Vans and vehicles', 'Call or book straight from the street.', 'qr/phone-number-qr-code'],
+    ['store', 'Storefronts and reviews', 'Ask happy customers for a review.', 'qr/google-review-qr-code'],
+    ['graduation-cap', 'Classrooms', 'Worksheets, quizzes and videos for students.', 'qr/qr-code-for-teachers'],
+    ['key-round', 'Vacation rentals', 'Wi-Fi, house manual and check-out steps.', 'qr/vacation-rental-qr-code'],
+    ['share-2', 'Social media', 'Every profile behind one code.', 'qr/social-media-qr-code'],
+    ['circle-play', 'Videos', 'Demos, tours and tutorials in one scan.', 'qr/youtube-qr-code'],
+    ['file-text', 'Documents and PDFs', 'Price lists, brochures and manuals.', 'qr/pdf-qr-code']
+  ];
+  return `<section class="band places" aria-labelledby="placesTitle">
+    <div class="wrap">
+      <div class="sechead"><h2 id="placesTitle">Every place a code can go.</h2><p class="lede">Pick a place to see how to set its code up, step by step.</p></div>
+      <ul class="plist">${P.map(([ic, n, u, g]) => `<li><a class="prow" href="${href(page, g)}"><span class="pico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${LUCIDE[ic]}</svg></span><span class="pname">${esc(n)}</span><span class="puse">${esc(u)}</span><span class="parr" aria-hidden="true"></span></a></li>`).join('')}</ul>
+      <p class="pcredit">Icons by <a href="https://lucide.dev">Lucide</a>.</p>
+    </div>
+  </section>`;
 }
 
 function pricing(page, h = 'h2') {
@@ -286,15 +407,15 @@ function home() {
     </div>
   </section>
 
+  ${whatIs(page)}
+
   ${part('how.html')}
 
-  <section id="uses" class="band uses" aria-labelledby="usesTitle">
-    <div class="wrap">
-      <div class="sechead"><h2 id="usesTitle">Ready-made looks for the places codes actually go.</h2><p class="lede">Pick one to load its style and content into the generator.</p></div>
-      <ul class="idx">${inds.map(x => `<li class="idxrow"><button type="button" class="idxbtn" data-ind="${x.i}"><span class="idxname">${esc(x.name)}</span><span class="idxuse">${esc(x.use)}</span><span class="idxthumb sheet" data-tplthumb="${x.tpl}"></span></button>${x.guide ? `<a class="idxguide" href="${href(page, x.guide)}">Guide<span class="vh"> for ${esc(x.name.toLowerCase())}</span></a>` : ''}</li>`).join('')}</ul>
-    </div>
-  </section>
+  ${benefits(page)}
 
+  ${trust(page)}
+
+  ${places(page)}
   ${pricing(page)}
   ${pledgeBand(page)}
   ${faq(HOME_FAQ)}
@@ -306,7 +427,7 @@ ${footer(page)}
 ${scripts(page)}`;
   return {
     page, out: 'index.html', priority: '1.0',
-    html: head({ page, title: `Free QR code generator, no subscription | ${NAME}`, desc: `Make free QR codes with no sign-up or watermark. Need to edit the link later? Dynamic QR codes are paid once, ${main.credits} for ${money(main.price)}, and never switched off. PNG, SVG, PDF and EPS.`, jsonld: [appLd, { '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: BASE + '/', logo: BASE + '/favicon.svg' }, faqLd(HOME_FAQ)] }) + body
+    html: head({ page, title: `Free unlimited QR code generator, no subscription | ${NAME}`, desc: `Make unlimited free QR codes with no sign-up and no watermark. Need to edit the link later? Dynamic QR codes are paid once, ${main.credits} for ${money(main.price)}, and never switched off. PNG, SVG, PDF and EPS.`, jsonld: [appLd, { '@context': 'https://schema.org', '@type': 'Organization', name: NAME, url: BASE + '/', logo: BASE + '/favicon.svg' }, faqLd(HOME_FAQ)] }) + body
   };
 }
 
