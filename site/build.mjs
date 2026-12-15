@@ -201,13 +201,11 @@ function footer(page) {
 
 function scripts(page, gen = true) {
   const a = f => asset(page, f);
-  return (gen ? `<script src="${a('vendor/qrcode.js')}"></script>
-<script src="${a('vendor/jszip.min.js')}"></script>
-<script src="${a('vendor/zxing-reader.js')}" defer></script>
-<script src="${a('qr-engine.js')}"></script>` : '') + `
-<script src="${a('api.js')}"></script>
-${gen ? `<script src="${a('generator.js')}"></script>` : ''}
-<script src="${a('app.js')}"></script>
+  return (gen ? `<script src="${a('vendor/qrcode.js')}" defer></script>
+<script src="${a('qr-engine.js')}" defer></script>` : '') + `
+<script src="${a('api.js')}" defer></script>
+${gen ? `<script src="${a('generator.js')}" defer></script>` : ''}
+<script src="${a('app.js')}" defer></script>
 <script src="${a('motion.js')}" defer></script>
 </body>
 </html>`;
@@ -437,7 +435,7 @@ function guide(g) {
 <main id="main">
   <section id="create" class="band hero guidehero" aria-labelledby="heroTitle">
     <div class="herotext">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="${href(page, '')}">${esc(NAME)}</a><span aria-hidden="true">/</span><span aria-current="page">${esc(g.crumb)}</span></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="${href(page, '')}"><span>${esc(NAME)}</span></a><span class="csep" aria-hidden="true">/</span><span class="cnow" aria-current="page">${esc(g.crumb)}</span></nav>
       <h1 id="heroTitle">${esc(g.h1)}</h1>
       <div class="herolede"><p>${g.lede}</p></div>
     </div>

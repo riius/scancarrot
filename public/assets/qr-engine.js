@@ -443,7 +443,41 @@
     }
     throw new Error('Unknown format ' + fmt);
   }
+  // Lazy-load the heavy vendor bundles only when they are actually needed.
+  const _loaded = {};
+  function loadScript(rel) {
+    if (_loaded[rel]) return _loaded[rel];
+    _loaded[rel] = new Promise((res, rej) => {
+      const el = document.createElement('script');
+      el.src = new URL(rel, ENGINE_BASE).href;
+      el.onload = () => res();
+      el.onerror = () => { _loaded[rel] = null; rej(new Error('Could not load ' + rel)); };
+      document.head.appendChild(el);
+    });
+    return _loaded[rel];
+  }
+  // The decoder plus its WebAssembly is close to a megabyte, so it waits until
+  // the page has finished loading and the main thread is idle. The scan check
+  // polls for it and picks it up as soon as it lands.
+  function whenIdle() {
+    return new Promise(res => {
+      const go = () => (root.requestIdleCallback ? root.requestIdleCallback(res, { timeout: 2500 }) : setTimeout(res, 250));
+      if (document.readyState === 'complete') go();
+      else root.addEventListener('load', go, { once: true });
+    });
+  }
+  let zxLoading = null;
+  function loadZXing() {
+    if (root.ZXingWASM) return Promise.resolve(true);
+    if (!zxLoading) zxLoading = whenIdle()
+      .then(() => loadScript('vendor/zxing-reader.js'))
+      .then(() => true)
+      .catch(() => { zxLoading = null; return false; });
+    return zxLoading;
+  }
+
   async function exportZip(sc, base, px) {
+    if (!root.JSZip) await loadScript('vendor/jszip.min.js');
     const zip = new root.JSZip();
     for (const f of Object.keys(FORMATS)) {
       if (f === 'webp' && !supportsWebP()) continue;
@@ -481,5 +515,5 @@
     return { ok: !!hit, read: hit ? hit.text : null };
   }
 
-  root.QRE = { build, toSVG, exportAs, exportZip, verify, FORMATS, DEFAULTS, supportsWebP, contrast };
+  root.QRE = { build, toSVG, exportAs, exportZip, verify, loadZXing, FORMATS, DEFAULTS, supportsWebP, contrast };
 })(typeof window !== 'undefined' ? window : globalThis);

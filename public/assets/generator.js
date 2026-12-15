@@ -253,7 +253,7 @@
     clearTimeout(vTimer);
     const tok = ++vToken, sc = scene;
     vTimer = setTimeout(async () => {
-      if (!root.ZXingWASM) { setVerify('wait', 'Scan check loading…'); vTimer = setTimeout(() => tok === vToken && schedule(), 600); return; }
+      if (!root.ZXingWASM) { if (root.QRE && root.QRE.loadZXing) root.QRE.loadZXing(); setVerify('wait', 'Scan check loading…'); vTimer = setTimeout(() => tok === vToken && schedule(), 600); return; }
       try {
         const r = await QRE.verify(sc);
         if (tok !== vToken) return;
