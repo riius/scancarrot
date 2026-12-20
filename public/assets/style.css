@@ -653,3 +653,9 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 /* Guide pages: long headlines get the wider column so they set in two or three lines. */
 @media(min-width:1101px){.guidehero .herotext{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.guidehero h1{font-size:clamp(44px,4.4vw,66px)}}
 .pcredit a{display:inline-block;padding-block:5px}
+
+/* "How it works" steps and "Built for shops" cards: hairline edge, soft layered
+   shadow, and a small lift with a deeper shadow under the pointer. */
+.step,.tcard{border:1px solid #e8eaee;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);transition:translate var(--t2) var(--ease),box-shadow var(--t2) var(--ease)}
+@media(hover:hover){.step:hover,.tcard:hover{translate:0 -3px;box-shadow:0 4px 8px -2px rgba(16,24,40,.06),0 16px 32px -8px rgba(16,24,40,.12)}}
+@media(prefers-reduced-motion:reduce){.step:hover,.tcard:hover{translate:none}}
