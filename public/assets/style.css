@@ -528,6 +528,7 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 .whatgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(28px,4vw,64px);align-items:start}
 .whatgrid p{color:var(--mute);margin:0 0 14px}
 .whatgrid .lede{color:var(--ink);max-width:none}
+.whatgrid h2{margin-bottom:20px}
 .whatcta{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:22px!important}
 .plain{display:inline-block;padding-block:4px;font-weight:600;color:var(--spot-ink);text-underline-offset:4px}
 .whatfacts{margin:0;padding:0;display:grid;gap:2px;border-top:1.5px solid var(--ink)}
