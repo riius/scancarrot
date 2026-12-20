@@ -19,7 +19,19 @@
     },
     signIn(then) { afterSignIn = then || null; openModal('#signin'); setTimeout(() => $('#email').focus(), 50); },
     setCredits(n) { if (user) user.credits = n; paintAuth(); },
-    refreshCodes: () => loadCodes()
+    refreshCodes: () => loadCodes(),
+    // Shared with tools.js (rules, bulk, sticker sheets, brand kit)
+    user: () => user,
+    codes: () => codes,
+    setUser(patch) { if (user) Object.assign(user, patch); paintAuth(); },
+    upsert(list) { list.forEach(c => { const i = codes.findIndex(x => x.id === c.id); if (i >= 0) codes[i] = c; else codes.unshift(c); }); drawCodes(); },
+    redraw: () => drawCodes(),
+    openModal, closeModal, confirm: confirmBox, esc,
+    async save(name, blob) {
+      const cap = root.claude && root.claude.use ? await root.claude.use('downloads').catch(() => null) : null;
+      if (cap) await cap.save({ filename: name, data: blob });
+      else { const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 3000); }
+    }
   };
 
   /* ---------- modals ---------- */
@@ -52,6 +64,7 @@
     const hold = $('#holdNote'); if (hold) hold.hidden = !(signed && user.status === 'locked');
     G().setAuth(signed, signed ? user.credits : null);
     renderPlans();
+    if (root.Tools) root.Tools.onAuth(signed ? user : null);
   }
   async function refreshMe() {
     try { const r = await API.me(); user = r.email ? r : null; } catch { user = null; }
@@ -92,7 +105,8 @@
     }
   }
   window.addEventListener('hashchange', route);
-  const goCreate = () => { G().startDynamic(); if (location.hash === '#create') route(); else location.hash = 'create'; };
+  // New codes start in the owner's brand kit when they have one.
+  const goCreate = () => { G().startDynamic(); if (user && user.brand && G().applyDesign) G().applyDesign(user.brand); if (location.hash === '#create') route(); else location.hash = 'create'; };
   on('#exportCodes', 'click', async () => {
     try {
       const text = await API.exportCsv(codes);
@@ -122,22 +136,47 @@
   }
   const KIND = { url: 'Link', links: 'Link page', contact: 'Contact' };
   const fmtDate = t => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  // What is switched on for a code, as short tags next to its name.
+  function badges(c) {
+    const r = c.rules || {}, out = [];
+    const now = Date.now();
+    if (r.paused) out.push(['Paused', 'warn']);
+    else if (r.startsAt && now < r.startsAt) out.push(['Starts ' + fmtDate(r.startsAt), '']);
+    else if ((r.endsAt && now >= r.endsAt) || (r.maxScans && c.scans >= r.maxScans)) out.push(['Ended', 'warn']);
+    else if (r.endsAt) out.push(['Ends ' + fmtDate(r.endsAt), '']);
+    if (r.maxScans) out.push([`${Math.min(c.scans, r.maxScans).toLocaleString()} of ${r.maxScans.toLocaleString()} scans`, '']);
+    if (r.schedule && r.schedule.length) out.push([`Scheduled · ${r.schedule.length} slot${r.schedule.length > 1 ? 's' : ''}`, 'on']);
+    if (r.utm && r.utm.on) out.push(['Analytics tags', '']);
+    if (c.hasPin) out.push(['PIN', '']);
+    return out.map(([t, k]) => `<span class="kindtag ${k}">${esc(t)}</span>`).join('');
+  }
+  function visibleCodes() {
+    const f = root.Tools ? root.Tools.filter() : { folder: '', tag: '', q: '' };
+    const q = (f.q || '').toLowerCase();
+    return codes.filter(c => (!f.folder || (f.folder === '\u0000' ? !c.folder : c.folder === f.folder))
+      && (!f.tag || (c.tags || []).includes(f.tag))
+      && (!q || [c.title, c.shortUrl, c.destination, c.folder, ...(c.tags || [])].join(' ').toLowerCase().includes(q)));
+  }
   function drawCodes() {
     $('#emptyState').hidden = codes.length > 0;
-    $('#codeList').innerHTML = codes.map(c => {
+    if (root.Tools) root.Tools.onCodes(codes);
+    const shown = visibleCodes();
+    const none = codes.length && !shown.length ? '<p class="mute">No codes match these filters.</p>' : '';
+    $('#codeList').innerHTML = none + shown.map(c => {
       const dest = c.kind === 'url' ? c.destination : c.kind === 'links' ? `${(c.page && c.page.links || []).length} buttons · hosted page` : 'Hosted contact card';
       let thumb = '';
       try { thumb = G().miniFor(c); } catch { /* ignore */ }
       return `<article class="code" data-id="${esc(c.id)}">
         <div class="thumb">${thumb}</div>
         <div>
-          <h3>${esc(c.title)}<span class="kindtag">${KIND[c.kind] || ''}</span>${c.status === 'blocked' ? '<span class="kindtag off">Switched off</span>' : ''}</h3>
+          <h3>${esc(c.title)}<span class="kindtag">${KIND[c.kind] || ''}</span>${c.status === 'blocked' ? '<span class="kindtag off">Switched off</span>' : badges(c)}</h3>
+          ${c.folder || (c.tags && c.tags.length) ? `<div class="org">${c.folder ? `<span class="folder">${esc(c.folder)}</span>` : ''}${(c.tags || []).map(t => `<button type="button" class="tagchip" data-tag="${esc(t)}">#${esc(t)}</button>`).join('')}</div>` : ''}
           <div class="short"><a href="${esc(c.shortUrl)}" target="_blank" rel="noopener">${esc(c.shortUrl.replace(/^https?:\/\//, ''))}</a><button class="linkbtn" data-copy="${esc(c.shortUrl)}">Copy</button></div>
           <div class="sub">${c.status === 'blocked' ? `Switched off because ${esc(c.blockedReason || 'it was flagged as unsafe')}. Reply to our email if this is a mistake.` : '→ ' + esc(dest)}</div>
           <div class="nums"><span><b>${c.scans.toLocaleString()}</b> scans</span><span>Created ${fmtDate(c.createdAt)}</span><span>Never expires</span></div>
         </div>
         <div class="acts">
-          ${c.status === 'blocked' ? '' : '<button class="btn sm" data-act="edit">Edit &amp; download</button>'}
+          ${c.status === 'blocked' ? '' : '<button class="btn sm" data-act="edit">Edit &amp; download</button><button class="btn ghost sm" data-act="rules">Rules &amp; settings</button>'}
           <button class="btn ghost sm" data-act="stats">Scan stats</button>
           <button class="btn ghost sm" data-act="del" aria-label="Delete ${esc(c.title)}">Delete</button>
         </div></article>`;
@@ -146,14 +185,27 @@
   on('#codeList', 'click', async e => {
     const cp = e.target.closest('[data-copy]');
     if (cp) { try { await navigator.clipboard.writeText(cp.dataset.copy); App.toast('Short link copied'); } catch { App.toast(cp.dataset.copy); } return; }
+    const tg = e.target.closest('[data-tag]');
+    if (tg && root.Tools) { root.Tools.setTag(tg.dataset.tag); return; }
     const b = e.target.closest('[data-act]'); if (!b) return;
     const c = codes.find(x => x.id === b.closest('.code').dataset.id); if (!c) return;
     if (b.dataset.act === 'edit') { G().loadCode(c); location.hash = 'create'; }
     if (b.dataset.act === 'stats') openStats(c);
+    if (b.dataset.act === 'rules' && root.Tools) root.Tools.openRules(c);
     if (b.dataset.act === 'del') {
-      const ok = await confirmBox(`Delete "${c.title}"?`, 'Printed copies of this code will stop working right away, and its scan history is erased. The credit is not refunded. This cannot be undone.', 'Delete code');
+      // Codes scanned 3 times or fewer were never really printed, so their credit comes back.
+      const ok = c.refundable
+        ? await confirmBox(`Delete "${c.title}"?`, `This code has ${c.scans === 0 ? 'never been scanned' : `only ${c.scans} test scan${c.scans === 1 ? '' : 's'}`}, so you get its credit back to use on a new code. This cannot be undone.`, 'Delete and get my credit back')
+        : await confirmBox(`Delete "${c.title}"?`, `This code has been scanned ${c.scans.toLocaleString()} times, so printed copies are probably out there. They stop working right away, its scan history is erased, and the credit is not refunded. This cannot be undone.`, 'Delete code');
       if (!ok) return;
-      try { await API.deleteCode(c.id); if (G().editingId() === c.id) G().clearEditing(); codes = codes.filter(x => x.id !== c.id); drawCodes(); App.toast('Code deleted'); }
+      try {
+        const r = await API.deleteCode(c.id);
+        if (G().editingId() === c.id) G().clearEditing();
+        codes = codes.filter(x => x.id !== c.id);
+        if (typeof r.credits === 'number') App.setCredits(r.credits);
+        drawCodes();
+        App.toast(r.refunded ? 'Code deleted. Your credit is back.' : 'Code deleted');
+      }
       catch (err) { App.toast(err.message); }
     }
   });

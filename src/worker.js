@@ -4,11 +4,15 @@
 // static ./public folder (served by Workers Assets before this code runs).
 
 import { recordHit } from './stats.js';
-import { screenOrRefuse, assertActive, assertEditable, assertCreateRate, handleReport, rescan, disabledPage, reportPage, adminApi, adminPage, SafetyError } from './safety.js';
+import { screenOrRefuse, screenList, rulesOf, assertActive, assertEditable, assertCreateRate, handleReport, rescan, disabledPage, reportPage, adminApi, adminPage, SafetyError } from './safety.js';
 
 const DAY = 86400000;
 const SLUG_CHARS = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const RESERVED = new Set(['api', 'assets', 'app', 'index', 'favicon', 'robots', 'pricing', 'login', 'admin', 'dashboard', 'report', 'pledge', 'sitemap']);
+// A code with this many scans or fewer can be deleted for its credit back.
+// Above zero on purpose: owners scan their own code to test it before printing.
+const REFUND_MAX_SCANS = 3;
+const PIN_TRIES_PER_DAY = 10;
 const BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|slack|discord|curl|wget|python|headless|lighthouse|monitor/i;
 
 export default {
@@ -48,6 +52,9 @@ async function route(req, env, ctx) {
     if (p === '/api/codes' && m === 'GET') return listCodes(req, env);
     if (p === '/api/codes' && m === 'POST') return createCode(req, env);
     if (p === '/api/codes/export.csv' && m === 'GET') return exportCodes(req, env);
+    if (p === '/api/codes/bulk' && m === 'POST') return bulkCreate(req, env);
+    if (p === '/api/brand' && m === 'PUT') return saveBrand(req, env);
+    if (p === '/api/brand' && m === 'DELETE') return clearBrand(req, env);
     let mm = p.match(/^\/api\/codes\/([\w-]+)$/);
     if (mm && m === 'PATCH') return updateCode(req, env, mm[1]);
     if (mm && m === 'DELETE') return deleteCode(req, env, mm[1]);
@@ -68,6 +75,7 @@ async function route(req, env, ctx) {
   if (sm && (m === 'GET' || m === 'HEAD') && !RESERVED.has(sm[1].toLowerCase())) {
     return scan(req, env, ctx, sm[1], !!sm[2]);
   }
+  if (sm && !sm[2] && m === 'POST' && !RESERVED.has(sm[1].toLowerCase())) return unlock(req, env, sm[1]);
   return notFoundPage(env, req);
 }
 
@@ -205,7 +213,27 @@ async function authLogout(req, env) {
 
 async function me(req, env) {
   const u = await currentUser(req, env);
-  return json(u ? { email: u.email, credits: u.credits, status: u.status } : { email: null });
+  if (!u) return json({ email: null });
+  let brand = null;
+  try { const r = await env.DB.prepare('SELECT brand_json FROM users WHERE id = ?').bind(u.id).first(); brand = r && r.brand_json ? JSON.parse(r.brand_json) : null; } catch { /* column not migrated yet */ }
+  return json({ email: u.email, credits: u.credits, status: u.status, brand, canBulk: await hasFifty(env, u.id) });
+}
+async function hasFifty(env, userId) {
+  const r = await env.DB.prepare("SELECT 1 AS ok FROM payments WHERE user_id = ? AND pack = 'fifty' AND applied = 1 LIMIT 1").bind(userId).first();
+  return !!r;
+}
+async function saveBrand(req, env) {
+  const u = await requireUser(req, env);
+  const b = await body(req);
+  const brand = cleanDesign(b.brand);
+  if (!brand) fail(400, 'Nothing to save.');
+  await env.DB.prepare('UPDATE users SET brand_json = ? WHERE id = ?').bind(brand, u.id).run();
+  return json({ brand: JSON.parse(brand) });
+}
+async function clearBrand(req, env) {
+  const u = await requireUser(req, env);
+  await env.DB.prepare('UPDATE users SET brand_json = NULL WHERE id = ?').bind(u.id).run();
+  return json({ brand: null });
 }
 
 /* ------------------------------------------------------------------ codes */
@@ -241,9 +269,67 @@ function codeOut(row, env) {
     destination: row.destination, page: row.page_json ? JSON.parse(row.page_json) : null,
     design: row.design_json ? JSON.parse(row.design_json) : null,
     scans: row.scans, createdAt: row.created_at, updatedAt: row.updated_at,
-    status: row.status || 'active', blockedReason: row.blocked_reason || null
+    status: row.status || 'active', blockedReason: row.blocked_reason || null,
+    rules: rulesOf(row), hasPin: !!row.pin_hash,
+    folder: row.folder || '', tags: row.tags ? String(row.tags).split(',').filter(Boolean) : [],
+    refundable: row.scans <= REFUND_MAX_SCANS && (row.status || 'active') !== 'blocked'
   };
 }
+
+/* ---------- rules: schedule, start/end, scan cap, pause, ended page, UTM ---------- */
+const HM = /^([01]\d|2[0-3]):[0-5]\d$/;
+function validTz(tz) {
+  try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); return true; } catch { return false; }
+}
+function cleanRules(raw, kind, env) {
+  if (raw === null) return null;
+  if (!raw || typeof raw !== 'object') fail(400, 'Rules must be an object.');
+  const out = {};
+  out.tz = typeof raw.tz === 'string' && validTz(raw.tz) ? raw.tz : 'UTC';
+  if (Array.isArray(raw.schedule) && raw.schedule.length) {
+    if (kind !== 'url') fail(400, 'Scheduled destinations work with link codes.');
+    if (raw.schedule.length > 12) fail(400, 'Up to 12 schedule slots per code.');
+    out.schedule = raw.schedule.map((r, i) => {
+      const days = [...new Set((Array.isArray(r.days) ? r.days : []).map(Number).filter(d => d >= 0 && d <= 6))].sort();
+      if (!days.length) fail(400, `Schedule ${i + 1}: pick at least one day.`);
+      if (!HM.test(r.from || '') || !HM.test(r.to || '')) fail(400, `Schedule ${i + 1}: times look wrong (use HH:MM).`);
+      let url;
+      try { url = cleanUrl(r.url, env); } catch (e) { fail(400, `Schedule ${i + 1}: ${e.message}`); }
+      return { days, from: r.from, to: r.to, url };
+    });
+  }
+  const ts = v => (v === null || v === undefined || v === '') ? null : (Number.isFinite(+v) && +v > 0 ? Math.round(+v) : fail(400, 'A start or end date looks wrong.'));
+  out.startsAt = ts(raw.startsAt);
+  out.endsAt = ts(raw.endsAt);
+  if (out.startsAt && out.endsAt && out.endsAt <= out.startsAt) fail(400, 'The end has to be after the start.');
+  if (raw.maxScans !== null && raw.maxScans !== undefined && raw.maxScans !== '') {
+    const n = Math.round(+raw.maxScans);
+    if (!(n >= 1 && n <= 10000000)) fail(400, 'The scan limit has to be between 1 and 10,000,000.');
+    out.maxScans = n;
+  }
+  out.paused = !!raw.paused;
+  const ended = raw.ended && typeof raw.ended === 'object' ? raw.ended : {};
+  out.ended = { message: clip(ended.message, 280).trim(), url: '' };
+  if (ended.url && String(ended.url).trim()) {
+    try { out.ended.url = cleanUrl(ended.url, env); } catch (e) { fail(400, 'After it ends: ' + e.message); }
+  }
+  const utm = raw.utm && typeof raw.utm === 'object' ? raw.utm : {};
+  out.utm = { on: !!utm.on, campaign: clip(String(utm.campaign || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, ''), 60) };
+  // Store nothing when every rule is at its default, so plain codes stay plain.
+  const empty = !out.schedule && !out.startsAt && !out.endsAt && !out.maxScans && !out.paused && !out.ended.message && !out.ended.url && !out.utm.on;
+  return empty ? null : out;
+}
+function cleanFolder(v) { return clip(String(v || '').trim().replace(/\s+/g, ' '), 60); }
+function cleanTags(v) {
+  const list = Array.isArray(v) ? v : String(v || '').split(',');
+  return [...new Set(list.map(t => String(t).trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9_-]/g, '').slice(0, 24)).filter(Boolean))].slice(0, 10).join(',');
+}
+function cleanPin(v) {
+  const pin = String(v || '').trim();
+  if (pin.length < 4 || pin.length > 32) fail(400, 'Use a PIN or password of 4 to 32 characters.');
+  return pin;
+}
+const pinHash = (id, pin) => sha256(`${id}:${pin}`);
 function cleanDesign(d) {
   if (!d || typeof d !== 'object') return null;
   const s = JSON.stringify(d);
@@ -307,22 +393,84 @@ async function updateCode(req, env, id) {
   const title = b.title !== undefined ? clip(b.title, 120) : row.title;
   const destination = row.kind === 'url' && b.destination !== undefined ? cleanUrl(b.destination, env) : row.destination;
   const pageObj = row.kind !== 'url' && b.page !== undefined ? sanitizePage(row.kind, b.page) : null;
-  if (destination !== row.destination || pageObj) await screenOrRefuse(env, u, row.kind, destination, pageObj);
+  const rules = b.rules !== undefined ? cleanRules(b.rules, row.kind, env) : undefined;
+  // Screen whenever any reachable address changed: destination, page links or rule links.
+  if (destination !== row.destination || pageObj || rules !== undefined) {
+    await screenOrRefuse(env, u, row.kind, destination, pageObj || (row.page_json ? JSON.parse(row.page_json) : null), rules !== undefined ? rules : rulesOf(row));
+  }
   const page = pageObj ? JSON.stringify(pageObj) : row.page_json;
   const design = b.design !== undefined ? cleanDesign(b.design) : row.design_json;
-  await env.DB.prepare('UPDATE codes SET title = ?, destination = ?, page_json = ?, design_json = ?, updated_at = ? WHERE id = ?')
-    .bind(title, destination, page, design, now(), id).run();
+  // Core fields always; the newer columns only when the request sets them,
+  // so ordinary edits keep working even before the migration has run.
+  const sets = ['title = ?', 'destination = ?', 'page_json = ?', 'design_json = ?', 'updated_at = ?'];
+  const args = [title, destination, page, design, now()];
+  if (rules !== undefined) { sets.push('rules_json = ?'); args.push(rules ? JSON.stringify(rules) : null); }
+  if (b.pin === null) { sets.push('pin_hash = ?'); args.push(null); }
+  else if (b.pin !== undefined) { sets.push('pin_hash = ?'); args.push(await pinHash(id, cleanPin(b.pin))); }
+  if (b.folder !== undefined) { sets.push('folder = ?'); args.push(cleanFolder(b.folder) || null); }
+  if (b.tags !== undefined) { sets.push('tags = ?'); args.push(cleanTags(b.tags) || null); }
+  await env.DB.prepare(`UPDATE codes SET ${sets.join(', ')} WHERE id = ?`).bind(...args, id).run();
   return json({ code: codeOut(await env.DB.prepare('SELECT * FROM codes WHERE id = ?').bind(id).first(), env) });
 }
 
+// A code with REFUND_MAX_SCANS scans or fewer gives its credit back when deleted:
+// it was never really printed. The refund, the scan wipe and the delete run as one
+// transaction, and the refund re-checks the scan count inside it, so a scan landing
+// mid-delete cannot win a refund for a code that was in use.
 async function deleteCode(req, env, id) {
   const u = await requireUser(req, env);
-  await ownCode(env, u, id);
-  await env.DB.batch([
-    env.DB.prepare('DELETE FROM scans WHERE code_id = ?').bind(id),
-    env.DB.prepare('DELETE FROM codes WHERE id = ?').bind(id)
-  ]);
-  return json({ ok: true });
+  const row = await ownCode(env, u, id);
+  const eligible = row.scans <= REFUND_MAX_SCANS && row.status !== 'blocked';
+  const stmts = [];
+  if (eligible) stmts.push(env.DB.prepare("UPDATE users SET credits = credits + 1 WHERE id = ? AND EXISTS (SELECT 1 FROM codes WHERE id = ? AND user_id = ? AND scans <= ? AND status != 'blocked')").bind(u.id, id, u.id, REFUND_MAX_SCANS));
+  stmts.push(env.DB.prepare('DELETE FROM scans WHERE code_id = ?').bind(id));
+  stmts.push(env.DB.prepare('DELETE FROM codes WHERE id = ? AND user_id = ?').bind(id, u.id));
+  const res = await env.DB.batch(stmts);
+  const refunded = eligible && res[0].meta.changes === 1;
+  const fresh = await env.DB.prepare('SELECT credits FROM users WHERE id = ?').bind(u.id).first();
+  return json({ ok: true, refunded, credits: fresh ? fresh.credits : u.credits });
+}
+
+// Bulk creation from a spreadsheet: included with the 50-pack.
+async function bulkCreate(req, env) {
+  const u = await requireUser(req, env);
+  assertActive(u);
+  if (!(await hasFifty(env, u.id))) fail(403, 'Creating codes from a spreadsheet is included with the 50-pack.');
+  const b = await body(req);
+  const rows = Array.isArray(b.rows) ? b.rows : [];
+  if (!rows.length) fail(400, 'Add at least one row.');
+  if (rows.length > 200) fail(400, 'Up to 200 codes at a time.');
+  const made = rows.map((r, i) => {
+    let dest;
+    try { dest = cleanUrl(r && r.destination, env); } catch (e) { fail(400, `Row ${i + 1}: ${e.message}`); }
+    return { id: crypto.randomUUID(), title: clip(r.title, 120).trim() || new URL(dest).hostname, dest,
+      folder: cleanFolder(r.folder !== undefined && r.folder !== '' ? r.folder : b.folder) || null,
+      tags: cleanTags(r.tags !== undefined && r.tags !== '' ? r.tags : b.tags) || null };
+  });
+  await assertCreateRate(env, u, made.length);
+  await screenList(env, u, [...new Set(made.map(r => r.dest))]);
+  const design = cleanDesign(b.design);
+  const n = made.length;
+  const spend = await env.DB.prepare('UPDATE users SET credits = credits - ? WHERE id = ? AND credits >= ?').bind(n, u.id, n).run();
+  if (!spend.meta.changes) fail(402, `This sheet needs ${n} codes and you have ${u.credits}. Remove some rows or buy another pack.`);
+  // One transaction: either every code is created or none is and the credits come back.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const t = now();
+    made.forEach(r => { r.slug = randomString(8); });
+    try {
+      await env.DB.batch(made.map(r => env.DB.prepare('INSERT INTO codes (id, slug, user_id, kind, title, destination, design_json, folder, tags, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        .bind(r.id, r.slug, u.id, 'url', r.title, r.dest, design, r.folder, r.tags, t, t)));
+      const { results } = await env.DB.prepare(`SELECT * FROM codes WHERE id IN (${made.map(() => '?').join(',')})`).bind(...made.map(r => r.id)).all();
+      const byId = Object.fromEntries(results.map(r => [r.id, r]));
+      return json({ codes: made.map(r => codeOut(byId[r.id], env)), credits: u.credits - n }, 201);
+    } catch (e) {
+      if (!String(e.message || e).includes('UNIQUE') || attempt === 2) {
+        await env.DB.prepare('UPDATE users SET credits = credits + ? WHERE id = ?').bind(n, u.id).run();
+        if (String(e.message || e).includes('UNIQUE')) fail(500, 'Could not reserve short links. Please try again.');
+        throw e;
+      }
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ analytics */
@@ -358,7 +506,7 @@ async function exportCodes(req, env) {
   const u = await requireUser(req, env);
   const { results } = await env.DB.prepare('SELECT * FROM codes WHERE user_id = ? ORDER BY created_at').bind(u.id).all();
   const cell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) || /^[=+\-@]/.test(s) ? '"' + s.replace(/"/g, '""').replace(/^([=+\-@])/, "'$1") + '"' : s; };
-  const lines = ['short_url,title,type,destination,scans,created_utc,updated_utc', ...results.map(r => [`${baseUrl(env)}/${r.slug}`, r.title, r.kind, r.kind === 'url' ? r.destination : 'hosted page', r.scans, new Date(r.created_at).toISOString(), new Date(r.updated_at).toISOString()].map(cell).join(','))];
+  const lines = ['short_url,title,type,destination,scans,folder,tags,created_utc,updated_utc', ...results.map(r => [`${baseUrl(env)}/${r.slug}`, r.title, r.kind, r.kind === 'url' ? r.destination : 'hosted page', r.scans, r.folder || '', (r.tags || '').replace(/,/g, ' '), new Date(r.created_at).toISOString(), new Date(r.updated_at).toISOString()].map(cell).join(','))];
   return new Response(lines.join('\n'), { headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="scancarrot-codes.csv"', 'cache-control': 'no-store' } });
 }
 
@@ -372,15 +520,78 @@ function parseUA(ua) {
 
 /* ------------------------------------------------------------------ scans + hosted pages */
 
+/* Scan-time rules. Evaluated on every scan, in the business's own time zone,
+   so a schedule switches on the minute with nothing to run in the background. */
+function localNow(tz) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz || 'UTC', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+  const get = t => (parts.find(p => p.type === t) || {}).value;
+  return { dow: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday')), mins: (+get('hour') % 24) * 60 + (+get('minute')) };
+}
+const toMins = s => { const [h, m] = String(s).split(':').map(Number); return h * 60 + m; };
+export function scheduledUrl(rules, at) {
+  if (!rules || !Array.isArray(rules.schedule) || !rules.schedule.length) return null;
+  const { dow, mins } = at || localNow(rules.tz);
+  for (const r of rules.schedule) {
+    const a = toMins(r.from), b = toMins(r.to), days = r.days || [];
+    if (a < b) { if (days.includes(dow) && mins >= a && mins < b) return r.url; }
+    else if (a > b) { // runs past midnight: 22:00-02:00 belongs to the day it started
+      if (days.includes(dow) && mins >= a) return r.url;
+      if (days.includes((dow + 6) % 7) && mins < b) return r.url;
+    } else if (days.includes(dow)) return r.url; // same start and end: all day
+  }
+  return null;
+}
+export function endState(rules, scans, t = now()) {
+  if (!rules) return null;
+  if (rules.paused) return 'paused';
+  if (rules.startsAt && t < rules.startsAt) return 'notyet';
+  if (rules.endsAt && t >= rules.endsAt) return 'ended';
+  if (rules.maxScans && scans >= rules.maxScans) return 'ended';
+  return null;
+}
+export function withUtm(url, rules, title) {
+  if (!rules || !rules.utm || !rules.utm.on) return url;
+  try {
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol)) return url;
+    const campaign = rules.utm.campaign || String(title || 'qr').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'qr';
+    // Never overwrite tags the owner already put in the link.
+    if (!u.searchParams.has('utm_source')) u.searchParams.set('utm_source', 'qr');
+    if (!u.searchParams.has('utm_medium')) u.searchParams.set('utm_medium', 'qr_code');
+    if (!u.searchParams.has('utm_campaign')) u.searchParams.set('utm_campaign', campaign);
+    return u.toString();
+  } catch { return url; }
+}
+const pinCookie = slug => 'pin_' + slug;
+async function pinToken(row) { return (await sha256(row.pin_hash + '|unlocked')).slice(0, 32); }
+
 async function scan(req, env, ctx, slug, wantVcf) {
-  const row = await env.DB.prepare('SELECT id, kind, title, destination, page_json, status FROM codes WHERE slug = ?').bind(slug).first();
+  // SELECT * so this keeps working before and after the 0004 migration.
+  const row = await env.DB.prepare('SELECT * FROM codes WHERE slug = ?').bind(slug).first();
   if (!row) return notFoundPage(env, req);
   if (row.status === 'blocked') return disabledPage(env, slug);
+  const rules = rulesOf(row);
   const ua = req.headers.get('user-agent') || '';
-  if (!wantVcf && req.method === 'GET' && !BOT_RE.test(ua)) ctx.waitUntil(logScan(req, env, row.id, ua));
+  const human = !wantVcf && req.method === 'GET' && !BOT_RE.test(ua);
   const noStore = { 'cache-control': 'no-store, max-age=0', 'x-robots-tag': 'noindex' };
-  if (row.kind === 'url') return new Response(null, { status: 302, headers: { location: row.destination, ...noStore, 'referrer-policy': 'no-referrer' } });
+  const state = endState(rules, row.scans);
+  if (state) {
+    if (human) ctx.waitUntil(logScan(req, env, row.id, ua));
+    if (state === 'ended' && rules.ended && rules.ended.url) return new Response(null, { status: 302, headers: { location: rules.ended.url, ...noStore, 'referrer-policy': 'no-referrer' } });
+    return new Response(endedPage(state, rules, row, env, slug), { headers: { 'content-type': 'text/html; charset=utf-8', ...noStore } });
+  }
+  // PIN-protected: show the PIN page until this browser has unlocked it.
+  // Only unlocked views count as scans, so a wrong guess never uses up a scan limit.
+  if (row.pin_hash && cookie(req, pinCookie(slug)) !== await pinToken(row)) {
+    return new Response(pinPage(row, slug, env, ''), { headers: { 'content-type': 'text/html; charset=utf-8', ...noStore } });
+  }
+  if (human) ctx.waitUntil(logScan(req, env, row.id, ua));
+  if (row.kind === 'url') {
+    const dest = withUtm(scheduledUrl(rules) || row.destination, rules, row.title);
+    return new Response(null, { status: 302, headers: { location: dest, ...noStore, 'referrer-policy': 'no-referrer' } });
+  }
   const page = JSON.parse(row.page_json || '{}');
+  if (row.kind === 'links' && rules && rules.utm && rules.utm.on) page.links = (page.links || []).map(l => ({ ...l, url: /^https?:/i.test(l.url) ? withUtm(l.url, rules, row.title) : l.url }));
   if (row.kind === 'contact' && wantVcf) {
     const name = [page.first, page.last].filter(Boolean).join(' ') || page.org || 'contact';
     return new Response(vcard(page), { headers: { 'content-type': 'text/vcard; charset=utf-8', 'content-disposition': `attachment; filename="${name.replace(/[^\w .-]/g, '') || 'contact'}.vcf"`, ...noStore } });
@@ -402,6 +613,42 @@ async function logScan(req, env, codeId, ua) {
       .bind(codeId, t, day, cf.country || null, cf.region || null, cf.city || null, device, os, browser, ref, visitor),
     env.DB.prepare('UPDATE codes SET scans = scans + 1 WHERE id = ?').bind(codeId)
   ]);
+}
+
+async function unlock(req, env, slug) {
+  const row = await env.DB.prepare('SELECT * FROM codes WHERE slug = ?').bind(slug).first();
+  if (!row || row.status === 'blocked' || !row.pin_hash) return new Response(null, { status: 303, headers: { location: '/' + slug } });
+  const html = (msg, status = 200) => new Response(pinPage(row, slug, env, msg), { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+  const ip = req.headers.get('cf-connecting-ip') || '';
+  const day = new Date().toISOString().slice(0, 10);
+  const vh = (await sha256(`${env.IP_SALT || 'scancarrot'}|pin|${ip}|${day}`)).slice(0, 20);
+  const tries = await env.DB.prepare('SELECT n FROM pin_attempts WHERE code_id = ? AND vh = ? AND day = ?').bind(row.id, vh, day).first();
+  if (tries && tries.n >= PIN_TRIES_PER_DAY) return html('Too many wrong tries today. Please try again tomorrow, or ask whoever gave you the code.', 429);
+  let pin = '';
+  try { pin = String((await req.formData()).get('pin') || '').trim(); } catch { /* empty */ }
+  const ok = pin && timingSafeEqual(await pinHash(row.id, pin), row.pin_hash);
+  if (!ok) {
+    await env.DB.prepare('INSERT INTO pin_attempts (code_id, vh, day, n) VALUES (?, ?, ?, 1) ON CONFLICT (code_id, vh, day) DO UPDATE SET n = n + 1').bind(row.id, vh, day).run();
+    return html('That PIN is not right. Please try again.', 401);
+  }
+  const secure = baseUrl(env).startsWith('https') ? '; Secure' : '';
+  return new Response(null, { status: 303, headers: { location: '/' + slug, 'cache-control': 'no-store',
+    'set-cookie': `${pinCookie(slug)}=${await pinToken(row)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${12 * 3600}${secure}` } });
+}
+function pinPage(row, slug, env, msg) {
+  const inner = `<main class="card"><div class="av" aria-hidden="true">&#128274;</div><h1>Enter the PIN</h1><p>${esc(row.title || 'This code')} is private.</p>
+<form method="post" action="/${esc(slug)}" style="text-align:left">${msg ? `<p role="alert" style="color:#b3261e;margin:0 0 10px">${esc(msg)}</p>` : ''}
+<label for="pin" style="display:block;font-weight:600;margin:0 0 6px">PIN or password</label>
+<input id="pin" name="pin" type="password" inputmode="text" autocomplete="off" required minlength="4" maxlength="32" autofocus style="width:100%;padding:14px;border:1px solid #d6d3cc;border-radius:12px;font:inherit">
+<button class="b p" style="width:100%;margin-top:14px;cursor:pointer;font:inherit;font-weight:600" type="submit">Open</button></form></main>`;
+  return pageShell('Enter the PIN', '#2a2a30', inner, env, slug);
+}
+function endedPage(state, rules, row, env, slug) {
+  const when = t => { try { return new Date(t).toLocaleString('en-US', { timeZone: rules.tz || 'UTC', dateStyle: 'medium', timeStyle: 'short' }); } catch { return new Date(t).toUTCString(); } };
+  const head = state === 'notyet' ? 'Not open yet' : state === 'paused' ? 'Taking a short break' : 'This offer has ended';
+  const fallback = state === 'notyet' ? `This opens on ${when(rules.startsAt)}. Come back then.` : state === 'paused' ? 'This code is paused right now. Please check back soon.' : 'Thanks for scanning. This one is over, but keep an eye out for the next.';
+  const msg = state === 'ended' && rules.ended && rules.ended.message ? rules.ended.message : fallback;
+  return pageShell(head, '#2a2a30', `<main class="card"><div class="av" aria-hidden="true">${state === 'notyet' ? '&#9201;' : state === 'paused' ? '&#10074;&#10074;' : '&#10003;'}</div><h1>${esc(head)}</h1><p>${esc(msg)}</p></main>`, env, slug);
 }
 
 function vcard(p) {

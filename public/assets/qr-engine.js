@@ -56,6 +56,12 @@
     const v = hexRgb(h).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
     return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
   }
+  function mix(a, b, t) {
+    const h = x => { x = String(x || '#000').replace('#', ''); if (x.length === 3) x = x.split('').map(c => c + c).join('');
+      return [parseInt(x.slice(0, 2), 16), parseInt(x.slice(2, 4), 16), parseInt(x.slice(4, 6), 16)]; };
+    const A = h(a), B = h(b);
+    return '#' + A.map((v, i) => Math.round(v * t + B[i] * (1 - t)).toString(16).padStart(2, '0')).join('');
+  }
   function contrast(a, b) { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
   function fillMain(f) { return f.type === 'solid' ? f.c : f.c1; }
   function avgFill(f) {
@@ -90,6 +96,16 @@
     const F = o.frame, t = F === 'none' || F === 'caption' ? 0 : qrSize * 0.045;
     const band = F === 'none' ? 0 : qrSize * (F === 'caption' ? 0.2 : 0.22);
     let W = qrSize + 2 * t, H = qrSize + 2 * t + band, qx = t, qy = t;
+    // A ring encloses the data square's DIAGONAL, so the canvas grows by about 1.41x.
+    // ringGuard is the half-width of the area decoration may never enter: data + quiet zone.
+    let ringR = 0, ringGuard = 0;
+    if (F === 'ring' || F === 'ring-dots') {
+      const quiet = Math.max(m, 2) * U;
+      ringGuard = (n * U) / 2 + quiet;
+      ringR = Math.ceil(Math.SQRT2 * ringGuard + U * 1.4);
+      W = H = ringR * 2;
+      qx = qy = (W - qrSize) / 2;
+    }
     if (F === 'box-top') qy = t + band;
     if (F === 'pill-bottom') { W = qrSize; H = qrSize + band * 1.15; qx = 0; qy = 0; }
     if (F === 'caption') { W = qrSize; H = qrSize + band * 0.9; qx = 0; qy = 0; }
@@ -103,6 +119,27 @@
       if (!o.transparent) layers.push({ kind: 'shape', fill: bgFill, path: new P().rrect(qx, qy, qrSize, qrSize, R * 0.7).c });
       const ty = F === 'box-bottom' ? qy + qrSize + band / 2 : t + band / 2;
       layers.push({ kind: 'text', x: W / 2, y: ty, size: band * 0.46, text: o.frameText, fill: o.frameTextColor });
+    } else if (F === 'ring' || F === 'ring-dots') {
+      const cx = W / 2, cy = H / 2;
+      if (!o.transparent) layers.push({ kind: 'shape', fill: bgFill, path: new P().circle(cx, cy, ringR - U * 0.35).c });
+      // an annulus drawn as two circles with evenodd: works in the SVG, PDF and canvas renderers alike
+      const rOut = ringR - U * 0.35, rIn = rOut - U * 0.3;
+      layers.push({ kind: 'shape', fill: frameFill, rule: 'evenodd',
+        path: new P().circle(cx, cy, rOut).circle(cx, cy, rIn).c });
+      if (F === 'ring-dots') {
+        // Decorative dots live only in the corners the circle adds, never inside ringGuard.
+        const dp = new P(); let seed = (n * 2654435761) >>> 0;
+        const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+        for (let y = U * 0.7; y < H; y += U) for (let x = U * 0.7; x < W; x += U) {
+          const dx = x - cx, dy = y - cy;
+          if (Math.hypot(dx, dy) > ringR - U * 1.3) continue;
+          if (Math.abs(dx) < ringGuard && Math.abs(dy) < ringGuard) continue;
+          if (rnd() < 0.45) continue;
+          dp.circle(x, y, U * 0.3);
+        }
+        // no renderer supports layer opacity, so blend the colour toward the background instead
+        layers.push({ kind: 'shape', fill: { type: 'solid', c: mix(o.frameColor, o.transparent ? '#ffffff' : o.bg, 0.55) }, path: dp.c });
+      }
     } else {
       if (!o.transparent) layers.push({ kind: 'shape', fill: bgFill, path: new P().rrect(0, 0, W, H, R).c });
       if (F === 'pill-bottom') {
@@ -389,6 +426,113 @@
     return new Blob(chunks, { type: 'application/pdf' });
   }
 
+  /* ---------- sticker sheets: many codes, many pages, one vector PDF ---------- */
+  // Measurements in points (72 per inch). Avery layouts are from Avery's published
+  // specs; the plain sheets have cut lines and fit any paper of that size.
+  const SHEETS = {
+    'avery-22806': { name: 'Avery 22806 / 94107: 2" square, 12 per sheet', page: [612, 792], cols: 3, rows: 4, w: 144, h: 144, top: 45, left: 45, gx: 45, gy: 42, cut: false },
+    'avery-94106': { name: 'Avery 94106: 1.5" square, 20 per sheet', page: [612, 792], cols: 4, rows: 5, w: 108, h: 108, top: 45, left: 36, gx: 36, gy: 40.5, cut: false },
+    'letter-grid': { name: 'US Letter, 2.5" squares with cut lines, 12 per page', page: [612, 792], cols: 3, rows: 4, w: 180, h: 180, top: 36, left: 36, gx: 0, gy: 0, cut: true },
+    'a4-grid': { name: 'A4, 60 mm squares with cut lines, 12 per page', page: [595.28, 841.89], cols: 3, rows: 4, w: 170.08, h: 170.08, top: 80.8, left: 42.52, gx: 0, gy: 0, cut: true }
+  };
+  // The same layer drawing as toPDF, with names prefixed per cell so resources never clash.
+  function sceneOps(sc, prefix, res, pendingImgs) {
+    let out = '', si = 0;
+    for (const L of sc.layers) {
+      if (L.kind === 'shape') {
+        const ops = pdfPathOps(L.path), eo = L.rule === 'evenodd';
+        if (L.fill.type === 'solid') out += `${rgbStr(L.fill.c)} rg\n${ops}${eo ? 'f*' : 'f'}\n`;
+        else {
+          const g = gradCoords(L.fill, L.box), name = prefix + 'Sh' + (si++);
+          const coords = L.fill.type === 'radial' ? `${n3(g.cx)} ${n3(g.cy)} 0 ${n3(g.cx)} ${n3(g.cy)} ${n3(g.r)}` : `${n3(g.x1)} ${n3(g.y1)} ${n3(g.x2)} ${n3(g.y2)}`;
+          res.shadings[name] = `<< /ShadingType ${L.fill.type === 'radial' ? 3 : 2} /ColorSpace /DeviceRGB /Coords [${coords}] /Function << /FunctionType 2 /Domain [0 1] /C0 [${rgbStr(L.fill.c1)}] /C1 [${rgbStr(L.fill.c2)}] /N 1 >> /Extend [true true] >>`;
+          out += `q\n${ops}${eo ? 'W*' : 'W'} n\n/${name} sh\nQ\n`;
+        }
+      } else if (L.kind === 'text') {
+        res.boldFont = true;
+        const wTxt = measureBold(L.text, L.size), cs = L.size * 0.04;
+        out += `BT\n/F1 ${n3(L.size)} Tf\n${n3(cs)} Tc\n${rgbStr(L.fill)} rg\n1 0 0 -1 ${n3(L.x - wTxt / 2)} ${n3(L.y + L.size * 0.36)} Tm\n(${psText(L.text)}) Tj\nET\n`;
+      } else if (L.kind === 'image') {
+        // one image object per distinct logo, however many stickers use it
+        const key = L.src + '|' + (L.under || '');
+        if (!res.imgKeys[key]) { res.imgKeys[key] = 'Im' + Object.keys(res.imgKeys).length; pendingImgs.push({ name: res.imgKeys[key], L }); }
+        out += `q\n${n3(L.w)} 0 0 ${n3(-L.h)} ${n3(L.x)} ${n3(L.y + L.h)} cm\n/${res.imgKeys[key]} Do\nQ\n`;
+      }
+    }
+    return out;
+  }
+  async function toSheetPDF(cells, sheetId, opts) {
+    const T = SHEETS[sheetId] || SHEETS['letter-grid'];
+    opts = Object.assign({ captions: true }, opts || {});
+    const [PW, PH] = T.page, per = T.cols * T.rows;
+    const res = { shadings: {}, imgKeys: {}, boldFont: false };
+    const pendingImgs = [], pages = [];
+    for (let p = 0; p * per < Math.max(cells.length, 1); p++) {
+      let content = `q\n1 0 0 -1 0 ${n3(PH)} cm\n`;
+      for (let i = 0; i < per; i++) {
+        const col = i % T.cols, row = Math.floor(i / T.cols);
+        const x = T.left + col * (T.w + T.gx), y = T.top + row * (T.h + T.gy);
+        if (T.cut) content += `0.82 0.83 0.85 RG\n0.5 w\n[3 3] 0 d\n${n3(x)} ${n3(y)} ${n3(T.w)} ${n3(T.h)} re\nS\n[] 0 d\n`;
+        const cell = cells[p * per + i];
+        if (!cell) continue;
+        const capH = opts.captions && cell.caption ? Math.max(7, T.h * 0.09) : 0;
+        const pad = T.w * 0.07;
+        const boxW = T.w - pad * 2, boxH = T.h - pad * 2 - (capH ? capH + T.h * 0.02 : 0);
+        const k = Math.min(boxW / cell.scene.w, boxH / cell.scene.h);
+        const sx = x + (T.w - cell.scene.w * k) / 2, sy = y + pad + (boxH - cell.scene.h * k) / 2;
+        content += `q\n${n3(k)} 0 0 ${n3(k)} ${n3(sx)} ${n3(sy)} cm\n${sceneOps(cell.scene, `C${p}_${i}`, res, pendingImgs)}Q\n`;
+        if (capH) {
+          let txt = String(cell.caption).replace(/\s+/g, ' ').trim();
+          const size = capH * 0.82, maxW = T.w - pad;
+          while (txt.length > 1 && measureBold(txt, size) * 0.92 > maxW) txt = txt.slice(0, -2).trimEnd() + '\u2026';
+          const tw = measureBold(txt, size) * 0.92;
+          content += `BT\n/F2 ${n3(size)} Tf\n0.2 0.22 0.25 rg\n1 0 0 -1 ${n3(x + (T.w - tw) / 2)} ${n3(y + T.h - pad * 0.55 - capH * 0.18)} Tm\n(${psText(txt)}) Tj\nET\n`;
+        }
+      }
+      content += 'Q\n';
+      pages.push(enc.encode(content));
+    }
+    const images = {};
+    for (const it of pendingImgs) {
+      const cv = await imageJpeg(it.L.src, it.L.under, 800);
+      images[it.name] = { w: cv.width, h: cv.height, data: new Uint8Array(await (await canvasBlob(cv, 'image/jpeg', 0.92)).arrayBuffer()) };
+    }
+    // objects: 1 catalog, 2 pages, 3 F1, 4 F2, then images, then page+content pairs
+    const objs = [];
+    const add = parts => { objs.push(parts); return objs.length; };
+    add(null); add(null);
+    add([latin1('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>')]);
+    add([latin1('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>')]);
+    const imgRefs = Object.keys(images).map(nm => {
+      const im = images[nm];
+      const id = add([latin1(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n`), im.data, latin1('\nendstream')]);
+      return `/${nm} ${id} 0 R`;
+    });
+    const shNames = Object.keys(res.shadings);
+    const resources = `/Font << /F1 3 0 R /F2 4 0 R >> ${imgRefs.length ? '/XObject << ' + imgRefs.join(' ') + ' >> ' : ''}${shNames.length ? '/Shading << ' + shNames.map(nm => `/${nm} ${res.shadings[nm]}`).join(' ') + ' >> ' : ''}`;
+    const kids = [];
+    pages.forEach(bytes => {
+      const pageId = objs.length + 1, contentId = objs.length + 2;
+      kids.push(`${pageId} 0 R`);
+      add([latin1(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${n3(PW)} ${n3(PH)}] /Resources << ${resources}>> /Contents ${contentId} 0 R >>`)]);
+      add([latin1(`<< /Length ${bytes.length} >>\nstream\n`), bytes, latin1('\nendstream')]);
+    });
+    objs[0] = [latin1('<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /PrintScaling /None >> >>')];
+    objs[1] = [latin1(`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`)];
+    const chunks = [latin1('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n')];
+    let off = chunks[0].length;
+    const offsets = [];
+    objs.forEach((parts, i) => {
+      offsets.push(off);
+      [latin1(`${i + 1} 0 obj\n`), ...parts, latin1('\nendobj\n')].forEach(b => { chunks.push(b); off += b.length; });
+    });
+    let xref = `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+    offsets.forEach(o => { xref += String(o).padStart(10, '0') + ' 00000 n \n'; });
+    xref += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R /Info << /Producer (ScanCarrot) /Title (QR sticker sheet) >> >>\nstartxref\n${off}\n%%EOF\n`;
+    chunks.push(latin1(xref));
+    return new Blob(chunks, { type: 'application/pdf' });
+  }
+
   /* ---------- EPS (vector, PostScript level 3) ---------- */
   async function toEPS(sc, widthPt) {
     widthPt = widthPt || 288;
@@ -515,5 +659,5 @@
     return { ok: !!hit, read: hit ? hit.text : null };
   }
 
-  root.QRE = { build, toSVG, exportAs, exportZip, verify, loadZXing, FORMATS, DEFAULTS, supportsWebP, contrast };
+  root.QRE = { build, toSVG, exportAs, exportZip, verify, loadZXing, toSheetPDF, SHEETS, loadJSZip: () => root.JSZip ? Promise.resolve() : loadScript('vendor/jszip.min.js'), FORMATS, DEFAULTS, supportsWebP, contrast };
 })(typeof window !== 'undefined' ? window : globalThis);

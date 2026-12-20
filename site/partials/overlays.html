@@ -35,3 +35,32 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<div class="drawer" id="rules" hidden role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+  <div class="drawerbox">
+    <div class="drawerhead">
+      <div><h3 id="rulesTitle">Rules &amp; settings</h3><p class="mute small" id="rulesFor"></p></div>
+      <button class="x" data-close aria-label="Close">×</button>
+    </div>
+    <form id="rulesForm" novalidate></form>
+  </div>
+</div>
+
+<div class="drawer" id="bulk" hidden role="dialog" aria-modal="true" aria-labelledby="bulkTitle">
+  <div class="drawerbox">
+    <div class="drawerhead">
+      <div><h3 id="bulkTitle">Create codes from a spreadsheet</h3><p class="mute small">One row per code. Included with the 50-pack.</p></div>
+      <button class="x" data-close aria-label="Close">×</button>
+    </div>
+    <div id="bulkBody"></div>
+  </div>
+</div>
+
+<div class="drawer" id="prints" hidden role="dialog" aria-modal="true" aria-labelledby="printsTitle">
+  <div class="drawerbox">
+    <div class="drawerhead">
+      <div><h3 id="printsTitle">Print sticker sheets</h3><p class="mute small">A print-ready PDF with every code on standard sticker paper.</p></div>
+      <button class="x" data-close aria-label="Close">×</button>
+    </div>
+    <div id="printsBody"></div>
+  </div>
+</div>

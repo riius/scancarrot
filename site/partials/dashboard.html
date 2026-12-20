@@ -12,6 +12,19 @@
         <button class="btn primary" id="newDyn" type="button"><span>New dynamic code</span></button>
       </div>
     </div>
+    <div class="dashtools">
+      <div class="filters">
+        <label class="vh" for="fFolder">Show folder</label>
+        <select id="fFolder"><option value="">All folders</option></select>
+        <label class="vh" for="fSearch">Search your codes</label>
+        <input id="fSearch" type="search" placeholder="Search names, links and tags" autocomplete="off">
+      </div>
+      <div class="toolbtns">
+        <button class="btn sm" id="bulkBtn" type="button">Create from spreadsheet</button>
+        <button class="btn sm" id="printBtn" type="button">Print sticker sheets</button>
+      </div>
+    </div>
+    <div class="tagbar" id="tagBar" hidden></div>
     <p id="holdNote" class="holdnote" hidden>Your account is on hold while we review it, so you can't create or edit codes right now. Your existing safe codes keep working. If you think this is a mistake, reply to any email from us.</p>
     <div id="codeList" class="codelist"></div>
     <div id="emptyState" class="empty" hidden>

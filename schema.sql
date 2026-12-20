@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS users (
   credits INTEGER NOT NULL DEFAULT 0,
   status TEXT NOT NULL DEFAULT 'active',   -- active | locked
   locked_reason TEXT,
+  brand_json TEXT,                 -- saved logo, colours and style for new codes
   created_at INTEGER NOT NULL
 );
 
@@ -36,6 +37,10 @@ CREATE TABLE IF NOT EXISTS codes (
   status TEXT NOT NULL DEFAULT 'active',   -- active | blocked
   blocked_reason TEXT,
   checked_at INTEGER,                      -- last safety re-check
+  rules_json TEXT,                         -- schedule, start/end, scan cap, pause, ended page, UTM
+  pin_hash TEXT,                           -- sha256("<id>:<pin>"), never sent to the browser
+  folder TEXT,
+  tags TEXT,                               -- comma-separated, lower case
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );
@@ -90,3 +95,6 @@ CREATE INDEX IF NOT EXISTS abuse_user ON abuse_events(user_id, kind, created_at)
 -- Private visit counting (admin Traffic section)
 CREATE TABLE IF NOT EXISTS stats (day TEXT NOT NULL, metric TEXT NOT NULL, key TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, metric, key));
 CREATE TABLE IF NOT EXISTS visitors (day TEXT NOT NULL, vh TEXT NOT NULL, PRIMARY KEY (day, vh));
+
+-- Wrong-PIN attempts per code and visitor per day
+CREATE TABLE IF NOT EXISTS pin_attempts (code_id TEXT NOT NULL, vh TEXT NOT NULL, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (code_id, vh, day));

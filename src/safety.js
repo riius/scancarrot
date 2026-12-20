@@ -24,12 +24,22 @@ class SafetyError extends Error { constructor(status, msg) { super(msg); this.st
 function blocklist(env) {
   return String(env.BLOCKED_DOMAINS || '').split(',').map(s => s.trim().toLowerCase().replace(/^\*\./, '')).filter(Boolean);
 }
-export function urlsOf(kind, destination, page) {
+// Every address a code can send someone to, so nothing reachable skips screening:
+// the main destination, link-page buttons, a contact's website, scheduled
+// destinations and the "after it ends" link.
+export function urlsOf(kind, destination, page, rules) {
   const out = [];
   if (kind === 'url' && destination) out.push(destination);
   if (page && kind === 'links') (page.links || []).forEach(l => l && /^https?:/i.test(l.url) && out.push(l.url));
   if (page && kind === 'contact' && /^https?:/i.test(page.website || '')) out.push(page.website);
-  return out;
+  if (rules && typeof rules === 'object') {
+    (Array.isArray(rules.schedule) ? rules.schedule : []).forEach(r => r && /^https?:/i.test(r.url || '') && out.push(r.url));
+    if (rules.ended && /^https?:/i.test(rules.ended.url || '')) out.push(rules.ended.url);
+  }
+  return [...new Set(out)];
+}
+export function rulesOf(row) {
+  try { return row && row.rules_json ? JSON.parse(row.rules_json) : null; } catch { return null; }
 }
 export async function checkUrl(env, url) {
   let host = '';
@@ -101,8 +111,12 @@ export function assertEditable(row) {
   if (row.status === 'blocked') throw new SafetyError(403, 'This code was switched off for safety and cannot be edited. Reply to our email if you think this is a mistake.');
 }
 // Screen links before saving. Flagged links are refused; repeat offenders are locked.
-export async function screenOrRefuse(env, user, kind, destination, page) {
-  const flag = await firstFlag(env, urlsOf(kind, destination, page));
+export async function screenOrRefuse(env, user, kind, destination, page, rules) {
+  return screenList(env, user, urlsOf(kind, destination, page, rules));
+}
+// Screen a list of addresses (used directly by bulk creation).
+export async function screenList(env, user, urls) {
+  const flag = await firstFlag(env, urls);
   if (!flag || !flag.flagged) return; // fail open if the checker is down
   await logEvent(env, 'link_refused', { userId: user.id, detail: `${flag.url} (${flag.reason})` });
   const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM abuse_events WHERE user_id = ? AND kind = 'link_refused' AND created_at > ?").bind(user.id, now() - 30 * DAY).first();
@@ -113,10 +127,12 @@ export async function screenOrRefuse(env, user, kind, destination, page) {
   ]);
   throw new SafetyError(400, 'That link was flagged as potentially unsafe (phishing, malware or a scam), so it can\'t be used. If you think this is wrong, contact support.');
 }
-// Rate limit code creation
-export async function assertCreateRate(env, user) {
+// Rate limit code creation. Bulk creation passes how many it is about to make,
+// with a higher hourly ceiling, so a 50-code sheet is not refused.
+export async function assertCreateRate(env, user, adding = 1) {
   const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM codes WHERE user_id = ? AND created_at > ?').bind(user.id, now() - 3600000).first();
-  if (n >= 30) throw new SafetyError(429, 'You have created a lot of codes in the last hour. Please wait a little and try again.');
+  const cap = adding > 1 ? 250 : 30;
+  if (n + adding > cap) throw new SafetyError(429, 'You have created a lot of codes in the last hour. Please wait a little and try again.');
 }
 
 /* ---------- public reports ---------- */
@@ -163,7 +179,7 @@ export async function rescan(env) {
   let blocked = 0, checked = 0;
   for (const code of results) {
     const page = code.page_json ? JSON.parse(code.page_json) : null;
-    const flag = await firstFlag(env, urlsOf(code.kind, code.destination, page));
+    const flag = await firstFlag(env, urlsOf(code.kind, code.destination, page, rulesOf(code)));
     if (flag && flag.error) break; // checker unavailable or request limit reached: try again next run
     checked++;
     await env.DB.prepare('UPDATE codes SET checked_at = ? WHERE id = ?').bind(now(), code.id).run();

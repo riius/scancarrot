@@ -1,5 +1,6 @@
 // Builds the static site into ./public (for the Worker) or ./dist-artifact (--artifact: file links end in .html).
 // Usage: node site/build.mjs [--artifact]
+import * as esbuild from 'esbuild';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -94,6 +95,8 @@ const HOME_FAQ = [
   ['Will my code still scan with colours and a logo?', 'Every preview is decoded by a real QR scanner engine as you design, at several sizes. If the check fails, add contrast, shrink the logo or raise the error correction. Always test the printed code with two different phones before a big print run.'],
   ['How big should I print it?', 'A good rule is 1 cm of code for every 10 cm of scanning distance. Codes on tables and flyers work from about 3 cm across. Window and yard signs read from a few metres away need 10 cm or more.'],
   ['Do you track the people who scan?', 'We record the approximate city, country, device type and browser of each scan. IP addresses are not stored. Unique visitors are counted with a salted hash that changes daily, so nobody can be followed from one day to the next.'],
+  ['Can one QR code open different links at different times?', 'Yes. A dynamic code can follow a schedule, so the same printed code opens your lunch menu from 11 to 3 on weekdays, your dinner menu after 5 and your brunch page on Saturdays. It switches on the minute in your own time zone. You can also give a code a start date, an end date or a scan limit, which is handy for coupons: when the offer is over, people see your message or a link you choose instead.'],
+  ['What happens to a dynamic code I never use?', 'You get it back. Delete a dynamic code that has been scanned three times or fewer, which covers your own test scans, and the credit returns to your account for a new code. Codes that have been scanned more than that are probably printed somewhere, so deleting them does not refund the credit.'],
   ['How many QR codes can I make?', 'As many as you want. Static QR codes are unlimited: there is no daily cap, no account and no watermark, so you can make one code or five hundred in the same sitting and download every one. Dynamic codes are the only ones that are counted, because each one keeps a short link running for you, and those come in packs you buy once.'],
   ['Is this QR code generator really free?', 'Yes. Static QR codes are free and unlimited, with no sign-up, no watermark, no credit card and no expiry, in every file format. You only pay if you want dynamic codes you can edit and track, and those are paid once with no monthly fee.'],
   ['Do QR codes expire?', 'Static codes never expire: the content is inside the pattern. Dynamic codes depend on the service behind them. Many services switch them off when a subscription or trial ends. Ours are paid once and never switched off.'],
@@ -142,12 +145,12 @@ ${GSV ? `<meta name="google-site-verification" content="${esc(GSV)}">` : ''}
 ${BSV ? `<meta name="msvalidate.01" content="${esc(BSV)}">` : ''}
 <link rel="icon" href="${href(page, 'favicon.svg').replace(/\.html$/, '')}" type="image/svg+xml">
 <link rel="preload" href="${asset(page, 'fonts/schibsted-grotesk.woff2')}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="${asset(page, 'style.css')}">
+<link rel="stylesheet" href="${asset(page, 'style.min.css')}">
 ${jsonld.map(ld).join('\n')}
 <script>document.documentElement.classList.add('js');window.SITE=${JSON.stringify({ home: href(page, ''), page, host: new URL(BASE).hostname })}</script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main">Skip to content</a><div class="pressline" aria-hidden="true"></div>
 <div id="demoBar" class="demobar" hidden>Demo mode: sign-in, payments and scan stats are simulated in your browser. Static codes and every download are real.</div>`;
 }
 const asset = (page, f) => (page === '404' && !ARTIFACT ? '/' : '../'.repeat(page.split('/').length - 1)) + 'assets/' + f;
@@ -201,12 +204,13 @@ function footer(page) {
 
 function scripts(page, gen = true) {
   const a = f => asset(page, f);
-  return (gen ? `<script src="${a('vendor/qrcode.js')}" defer></script>
-<script src="${a('qr-engine.js')}" defer></script>` : '') + `
-<script src="${a('api.js')}" defer></script>
-${gen ? `<script src="${a('generator.js')}" defer></script>` : ''}
-<script src="${a('app.js')}" defer></script>
-<script src="${a('motion.js')}" defer></script>
+  return (gen ? `<script src="${a('vendor/qrcode.min.js')}" defer></script>
+<script src="${a('qr-engine.min.js')}" defer></script>` : '') + `
+<script src="${a('api.min.js')}" defer></script>
+${gen ? `<script src="${a('generator.min.js')}" defer></script>` : ''}
+<script src="${a('app.min.js')}" defer></script>
+${gen ? `<script src="${a('tools.min.js')}" defer></script>` : ''}
+<script src="${a('motion.min.js')}" defer></script>
 </body>
 </html>`;
 }
@@ -218,9 +222,31 @@ function generator(preset) {
 function plans(page) {
   const per = p => money(Math.round(p.price / p.credits));
   const freeCard = `<div class="plan free"><h3>Static</h3><p class="price">Free</p><p class="per">forever, unlimited</p><ul><li>Links, Wi-Fi, contacts, events and more</li><li>Every style, frame and logo</li><li>PNG, SVG, PDF, EPS, JPG, WebP</li><li>No account, no watermark</li></ul><a class="btn wide" href="${href(page, '#create')}"><span>Make a static code</span></a></div>`;
-  return `<div class="plans" id="plans">${freeCard}${PACKS.map(p => `<div class="plan${p.best ? ' best' : ''}">${p.best ? '<span class="tag">Best value</span>' : ''}<h3>${esc(p.name)}</h3><p class="price">${money(p.price)}</p><p class="per">${p.credits > 1 ? `${per(p)} per code, ` : ''}paid once</p><ul><li>${p.credits} dynamic code${p.credits > 1 ? 's' : ''} that never expire${p.credits > 1 ? '' : 's'}</li><li>Edit the destination any time</li><li>Scan stats and CSV export</li><li>Link pages and contact cards</li></ul><button class="btn ${p.best ? 'primary' : ''} wide" data-buy="${esc(p.id)}"><span>Buy ${esc(p.name.toLowerCase())}</span></button></div>`).join('')}</div>`;
+  return `<div class="plans" id="plans">${freeCard}${PACKS.map(p => `<div class="plan${p.best ? ' best' : ''}">${p.best ? '<span class="tag">Best value</span>' : ''}<h3>${esc(p.name)}</h3><p class="price">${money(p.price)}</p><p class="per">${p.credits > 1 ? `${per(p)} per code, ` : ''}paid once</p><ul><li>${p.credits} dynamic code${p.credits > 1 ? 's' : ''} that never expire${p.credits > 1 ? '' : 's'}</li><li>Edit the destination any time</li><li>Scan stats and CSV export</li><li>Link pages and contact cards</li><li>Scheduled links, start and end dates, scan limits</li><li>PIN codes, analytics tags, folders and a brand kit</li><li>Sticker sheets ready to print</li><li>Your credit back on codes you never used</li>${p.id === 'fifty' ? '<li><b>Create codes from a spreadsheet</b></li>' : ''}</ul><button class="btn ${p.best ? 'primary' : ''} wide" data-buy="${esc(p.id)}"><span>Buy ${esc(p.name.toLowerCase())}</span></button></div>`).join('')}</div>`;
 }
 
+
+// Minify our own CSS and JS into .min files next to the sources.
+// Sources stay editable; only the .min copies are referenced by the pages.
+// Vendor files are left alone: jszip and zxing ship minified, and qrcode.js
+// is third-party code we do not want to risk rewriting.
+const MINIFY_JS = ['app.js', 'api.js', 'generator.js', 'motion.js', 'qr-engine.js', 'tools.js', 'vendor/qrcode.js'];
+function minifyAssets() {
+  const dir = new URL('../public/assets/', import.meta.url);
+  let saved = 0;
+  for (const f of MINIFY_JS) {
+    const src = fs.readFileSync(new URL(f, dir), 'utf8');
+    const out = esbuild.transformSync(src, { loader: 'js', minify: true, target: 'es2019', legalComments: 'none' }).code;
+    fs.writeFileSync(new URL(f.replace(/\.js$/, '.min.js'), dir), out);
+    saved += src.length - out.length;
+  }
+  const css = fs.readFileSync(new URL('style.css', dir), 'utf8');
+  const cssOut = esbuild.transformSync(css, { loader: 'css', minify: true }).code;
+  fs.writeFileSync(new URL('style.min.css', dir), cssOut);
+  saved += css.length - cssOut.length;
+  console.log('minified assets, saved ' + Math.round(saved / 1024) + ' KB uncompressed');
+}
+minifyAssets();
 
 const LUCIDE = JSON.parse(fs.readFileSync(new URL('./lucide.json', import.meta.url), 'utf8'));
 
@@ -247,23 +273,23 @@ function benefits(page) {
     ['Unlimited and free', '<path d="M7.5 15.5a3.5 3.5 0 1 1 0-7c3.5 0 5.5 7 9 7a3.5 3.5 0 1 0 0-7c-3.5 0-5.5 7-9 7z"/>',
       'Make as many static codes as you want',
       'There is no cap, no account and no watermark. Static codes store your link or details inside the pattern, so they cost nothing to make and nothing to keep. Download every one in six file formats.',
-      ['No sign-up and no credit card', 'Unlimited downloads, every format', 'Nothing you type leaves your device'], 'qr/free-qr-code-generator-no-sign-up'],
+      ['No sign-up and no credit card', 'Unlimited downloads, every format', 'Nothing you type leaves your device'], 'qr/free-qr-code-generator-no-sign-up', 'How free unlimited QR codes work'],
     ['Your logo and colours', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3.4M12 17.4V21M3 12h3.4M17.6 12H21"/>',
       'Branded codes that still scan',
       'Upload your logo, set your colours, pick dot and corner shapes, and add a frame like SCAN ME. Every design is read back with a real scanner before you download it, so a logo never quietly breaks your code.',
-      ['Logo in PNG, JPG, SVG or WebP', 'Colours, dot shapes and frames', 'Checked with a real scanner'], 'qr/qr-code-with-logo'],
+      ['Logo in PNG, JPG, SVG or WebP', 'Colours, dot shapes and frames', 'Checked with a real scanner'], 'qr/qr-code-with-logo', 'How to add a logo to a QR code'],
     ['Scan tracking', '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
       'See whether your printing worked',
       'Dynamic codes count every scan by day, city and phone type, so you can tell which flyer, window or table actually brings people in. Give each placement its own code and compare them.',
-      ['Scans by day, city and device', 'A separate code per placement', 'No monthly fee for statistics'], 'qr/qr-code-tracking'],
+      ['Scans by day, city and device', 'A separate code per placement', 'No monthly fee for statistics'], 'qr/qr-code-tracking', 'How QR code scan tracking works'],
     ['Never switched off', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.4l3.4 2"/>',
       'Codes that outlive the trial',
       'Static codes cannot be switched off by anyone, including us. Dynamic codes are paid once and carry the Forever Pledge, so a printed code does not stop working because a subscription lapsed.',
-      ['No expiry dates, no scan limits', 'Paid once, not rented monthly', 'Covered by the Forever Pledge'], 'pledge']
+      ['No expiry dates, no scan limits', 'Paid once, not rented monthly', 'Covered by the Forever Pledge'], 'pledge', 'Read the Forever Pledge']
   ];
   const tabs = T.map(([label, icon], i) => `<input class="vh btab" type="radio" name="bentab" id="bentab${i}"${i === 0 ? ' checked' : ''}>`).join('');
   const labels = T.map(([label, icon], i) => `<label class="benlabel" for="bentab${i}"><span class="benico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icon}</svg></span>${esc(label)}</label>`).join('');
-  const panels = T.map(([label, icon, head, body, pts, link]) => `<article class="benpanel"><h3>${esc(head)}</h3><p>${esc(body)}</p><ul class="benpts">${pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul><a class="plain" href="${href(page, link)}">Read more</a></article>`).join('');
+  const panels = T.map(([label, icon, head, body, pts, link, more]) => `<article class="benpanel"><h3>${esc(head)}</h3><p>${esc(body)}</p><ul class="benpts">${pts.map(x => `<li>${esc(x)}</li>`).join('')}</ul><a class="plain" href="${href(page, link)}">${esc(more)}</a></article>`).join('');
   return `<section id="benefits" class="band benefits" aria-labelledby="benTitle">
     <div class="wrap">
       <div class="sechead"><h2 id="benTitle">A free QR code generator with no limits attached.</h2><p class="lede">Everything below is included from the first code you make. Pick a tab to see how it works.</p></div>

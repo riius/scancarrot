@@ -195,7 +195,7 @@
     $('#eyeOSw').innerHTML = eo.map(([v, l]) => `<button type="button" class="sw" data-set="eyeOuter" data-v="${v}" title="${l}" aria-label="${l} corner frame">${miniSVG({ eyeOuter: v, eyeInner: 'square' }, true)}</button>`).join('');
     const ei = [['square', 'Square'], ['rounded', 'Rounded'], ['circle', 'Circle'], ['leaf', 'Leaf'], ['diamond', 'Diamond']];
     $('#eyeISw').innerHTML = ei.map(([v, l]) => `<button type="button" class="sw" data-set="eyeInner" data-v="${v}" title="${l}" aria-label="${l} corner dot">${miniSVG({ eyeOuter: 'square', eyeInner: v }, true)}</button>`).join('');
-    const fr = [['none', 'None'], ['box-bottom', 'Box, label below'], ['box-top', 'Box, label above'], ['pill-bottom', 'Pill button'], ['caption', 'Caption']];
+    const fr = [['none', 'None'], ['ring', 'Circle'], ['ring-dots', 'Circle, speckled'], ['box-bottom', 'Box, label below'], ['box-top', 'Box, label above'], ['pill-bottom', 'Pill button'], ['caption', 'Caption']];
     $('#frameSw').innerHTML = fr.map(([v, l]) => `<button type="button" class="sw" data-set="frame" data-v="${v}" title="${l}" aria-label="Frame: ${l}">${miniSVG({ frame: v, frameColor: '#1b1b1f', dots: 'square', eyeOuter: 'square', eyeInner: 'square' })}</button>`).join('');
     $('#logoSw').innerHTML = `<button type="button" class="logo" data-logo="" aria-label="No logo" style="color:#6b7079;font:600 11px Inter,sans-serif;padding:0">None</button>` + LOGO_KEYS.map(k => `<button type="button" class="logo" data-logo="${k}" aria-label="${k} icon" style="color:#1b1b1f">${icon(k)}</button>`).join('');
     $('#templates').innerHTML = TEMPLATES.map(t => `<button type="button" class="tpl" data-tpl="${t.id}">${tplSVG(t)}<span>${escH(t.name)}</span></button>`).join('');
@@ -511,6 +511,19 @@
       return QRE.toSVG(QRE.build(code.shortUrl, d));
     },
     editingId: () => S.editing && S.editing.id,
-    clearEditing() { if (S.editing) stopEditing(); }
+    clearEditing() { if (S.editing) stopEditing(); },
+    // The current style, ready to save as a brand kit (uploaded logos travel with it).
+    getDesign() {
+      const d = JSON.parse(JSON.stringify(S.design));
+      if (d.logo && !d.logo.key) d.logo = { src: d.logo.src, w: d.logo.w, h: d.logo.h };
+      return d;
+    },
+    applyDesign(d) { if (!d) return; Object.assign(S.design, QRE.DEFAULTS, JSON.parse(JSON.stringify(d))); refreshAll(); },
+    // Full-size scene for a saved code, frame and logo included, for ZIPs and sticker sheets.
+    sceneFor(code, design) {
+      const d = Object.assign({}, QRE.DEFAULTS, design || code.design || {});
+      if (d.logo && d.logo.key) d.logo = logoData(d.logo.key, d.fg.type === 'solid' ? d.fg.c : d.fg.c1);
+      return QRE.build(code.shortUrl, d);
+    }
   };
 })(window);
