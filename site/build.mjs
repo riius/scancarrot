@@ -33,7 +33,7 @@ const href = (from, to) => { // to: '' (home), 'pledge', 'qr/wifi-...', with opt
   if (from === '404' && !ARTIFACT) return '/' + p + (hash ? '#' + hash : ''); // 404 is served at any path
   const depth = from.split('/').length - 1;
   const up = '../'.repeat(depth);
-  let target = p === '' ? (ARTIFACT ? 'index.html' : (up || './')) : (up + p + (ARTIFACT ? '.html' : ''));
+  let target = p === '' ? (ARTIFACT ? up + 'index.html' : (up || './')) : (up + p + (ARTIFACT ? '.html' : ''));
   if (p === '' && !ARTIFACT && up) target = up;
   return target + (hash ? '#' + hash : '');
 };
