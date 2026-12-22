@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const qrcode = createRequire(import.meta.url)('qrcode-generator');
-import { mark, mascot, favicon } from './carrot.mjs';
+import { mark, mascot, favicon, bigMark } from './carrot.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ARTIFACT = process.argv.includes('--artifact');
@@ -188,7 +188,7 @@ function nav(page) {
 function footer(page) {
   return `<footer class="foot">
   <div class="wrap">
-    <div class="footmark"><p class="wordmark" aria-hidden="true">Print once.</p><div class="footcarrot fqhost" aria-hidden="true"><div class="fcb">${mascot('fc')}</div></div></div>
+    <div class="footmark"><p class="wordmark" aria-hidden="true">Print once.</p><div class="footcarrot fqhost" aria-hidden="true"><div class="fcb">${bigMark('fc')}</div></div></div>
     <div class="footcols">
       <div class="footabout"><p class="foothead">About ${esc(NAME)}</p>
         <p class="mute">${esc(NAME)} was built so a cafe, a shop or a landlord can use QR codes without renting them. Static codes are free and unlimited: the link lives inside the pattern, so nobody can switch one off, not even us.</p>
@@ -409,7 +409,7 @@ function home() {
     <div class="herotext">
       <h1 id="heroTitle"><span class="h1a">QR codes you<br> pay for once.</span> <span class="h1b">Never switched off.</span></h1>
       <div class="herolede withcarrot">
-        <div class="mascot" aria-hidden="true"><div class="fcb">${mascot('hc')}</div><div class="scanmove"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M6 14V9a3 3 0 0 1 3-3h5M26 6h5a3 3 0 0 1 3 3v5M34 26v5a3 3 0 0 1-3 3h-5M14 34H9a3 3 0 0 1-3-3v-5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+        <div class="mascot" aria-hidden="true"><div class="fcb">${bigMark('hc')}</div><div class="scanmove"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M6 14V9a3 3 0 0 1 3-3h5M26 6h5a3 3 0 0 1 3 3v5M34 26v5a3 3 0 0 1-3 3h-5M14 34H9a3 3 0 0 1-3-3v-5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
         <p>Static codes are free and unlimited. Dynamic codes, the kind you can edit and track, come in packs: <b id="fromPrice">${main.credits} for ${money(main.price)}</b>, <span class="nobr">paid once.</span> Your first one is free.</p>
       </div>
     </div>

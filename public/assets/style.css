@@ -659,3 +659,24 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 .step,.tcard{border:1px solid #e8eaee;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);transition:translate var(--t2) var(--ease),box-shadow var(--t2) var(--ease)}
 @media(hover:hover){.step:hover,.tcard:hover{translate:0 -3px;box-shadow:0 4px 8px -2px rgba(16,24,40,.06),0 16px 32px -8px rgba(16,24,40,.12)}}
 @media(prefers-reduced-motion:reduce){.step:hover,.tcard:hover{translate:none}}
+.brand svg{height:41px;margin:-8px -3px -5px 0}
+
+/* Footer: the logo carrot at the old mascot's height, swaying from its tip. */
+.footcarrot:has(.bigmark){width:clamp(64px,7.6vw,116px)}
+.bigmark .carrot-body{transform-origin:0 70px}
+@media(max-width:600px){.footcarrot:has(.bigmark){width:82px}}
+
+/* Hero: the logo carrot at the old mascot's height; the scan bracket sweeps across its narrower body. */
+.mascot:has(.bigmark){width:152px;justify-self:end}
+.mascot:has(.bigmark) .scanmove{top:40%;width:46%;animation-name:scanmove-mark}
+@keyframes scanmove-mark{from{transform:translateX(-14%)}to{transform:translateX(131%)}}
+@media(max-width:1100px){.mascot:has(.bigmark){width:94px}}
+@media(max-width:600px){.mascot:has(.bigmark){width:81px}}
+@media(prefers-reduced-motion:reduce){.mascot:has(.bigmark) .scanmove{animation:none;transform:translateX(58%)}}
+@media(min-width:1101px){.withcarrot .mascot:has(.bigmark){top:-46px;width:146px}}
+/* Phones: the carrot stays beside "Print once."; wordmark and carrot scale together to the screen width. */
+@media(max-width:600px){
+  .footmark{--wm:min(84px,calc((100vw - 40px) / 5.9));flex-direction:row;align-items:flex-end;gap:2px}
+  .footmark .wordmark{font-size:var(--wm)}
+  .footmark .footcarrot,.footmark .footcarrot:has(.bigmark){width:calc(var(--wm) * .78);margin:0 0 calc(32px - var(--wm) * .12)}
+}

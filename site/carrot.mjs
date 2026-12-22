@@ -74,14 +74,20 @@ export function carrotGroup(p = 'ca', { outline = true, detail = true } = {}) {
 
 // ---- Logo mark: an original flat, geometric half carrot. Two colours, no detail:
 // rounded shoulders tapering to a straight cut, with three rounded leaves fanning from the top.
-const HALF_BODY = 'M-31 -22C-31 -33 -18 -37 0 -37C18 -37 31 -33 31 -22C31 -2 20 20 12 32Q10 35 6 35H-6Q-10 35 -12 32C-20 20 -31 -2 -31 -22Z';
+const HALF_BODY = 'M-31 -22C-31 -33 -18 -37 0 -37C18 -37 31 -33 31 -22C31 4 24 32 17 52C12 65 7 70 0 70C-7 70 -12 65 -17 52C-24 32 -31 4 -31 -22Z';
 export const LOGO_GREEN = '#2f8f3e';
 export function halfCarrot(p = 'hc') {
-  const leaf3 = (a, len) => `<path d="M0 -35V${-35 - len}" transform="rotate(${a} 0 -35)" stroke="${LOGO_GREEN}" stroke-width="10" stroke-linecap="round"/>`;
-  return `<g>${leaf3(-40, 16)}${leaf3(40, 16)}${leaf3(0, 21)}<path d="${HALF_BODY}" fill="${C.body}"/></g>`;
+  const leaf3 = (a, len) => `<path d="M0 -35V${-35 - len}" transform="rotate(${a} 0 -35)" stroke="${LOGO_GREEN}" stroke-width="15" stroke-linecap="round"/>`;
+  return `<g>${leaf3(-44, 24)}${leaf3(44, 24)}${leaf3(0, 31)}<path d="${HALF_BODY}" transform="scale(1.2 1)" fill="${C.body}"/></g>`;
+}
+// The logo carrot at mascot size for the footer: the same sway, leaf flutter and pointer drift as the
+// old mascot (classes carrot, carrot-body, carrot-leaves), drawn as the flat whole carrot of the mark.
+export function bigMark(p = 'bm') {
+  const leaf3 = (a, len) => `<path d="M0 -35V${-35 - len}" transform="rotate(${a} 0 -35)" stroke="${LOGO_GREEN}" stroke-width="15" stroke-linecap="round"/>`;
+  return `<svg viewBox="-40 -80 80 156" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="carrot bigmark"><g class="carrot-body"><g class="carrot-leaves">${leaf3(-44, 24)}${leaf3(44, 24)}${leaf3(0, 31)}</g><path d="${HALF_BODY}" fill="${C.body}"/></g></svg>`;
 }
 const VB = '-188 -269 367 499'; // tight bounds of the drawn sticker (measured), so small logos use all their space
-const VB_HALF = '-34 -59 68 97';
+const VB_HALF = '-40 -76 80 149';
 // the logo mark (header, favicon, logo kit) is the flat half carrot
 export function mark(p = 'cm') {
   return `<svg viewBox="${VB_HALF}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${halfCarrot(p)}</svg>`;
