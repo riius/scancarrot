@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const qrcode = createRequire(import.meta.url)('qrcode-generator');
 import { mark, mascot, favicon, bigMark } from './carrot.mjs';
+import { localize, sitemap } from './langs.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ARTIFACT = process.argv.includes('--artifact');
@@ -130,7 +131,7 @@ function head({ page, title, desc, jsonld = [], noindex = false }) {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
-${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(canon)}">`}
+${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(canon)}">`}<!--HREFLANG-->
 <meta name="theme-color" content="#f1f2f4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(NAME)}">
@@ -170,6 +171,7 @@ function nav(page) {
   </nav>
   <div class="navright">
     <span id="creditPill" class="pill" hidden></span>
+    <!--LANGMENU-->
     <button id="menuBtn" class="menubtn" type="button" aria-expanded="false" aria-controls="sheetNav"><span class="vh">Menu</span><i></i><i></i></button>
     <button id="navAccount" class="btn cta sm" type="button"><span>Sign in</span></button>
   </div>
@@ -204,7 +206,8 @@ function footer(page) {
 
 function scripts(page, gen = true) {
   const a = f => asset(page, f);
-  return (gen ? `<script src="${a('vendor/qrcode.min.js')}" defer></script>
+  return `<!--I18NJS--><script src="${a('lang.min.js')}" defer></script>
+` + (gen ? `<script src="${a('vendor/qrcode.min.js')}" defer></script>
 <script src="${a('qr-engine.min.js')}" defer></script>` : '') + `
 <script src="${a('api.min.js')}" defer></script>
 ${gen ? `<script src="${a('generator.min.js')}" defer></script>` : ''}
@@ -230,7 +233,7 @@ function plans(page) {
 // Sources stay editable; only the .min copies are referenced by the pages.
 // Vendor files are left alone: jszip and zxing ship minified, and qrcode.js
 // is third-party code we do not want to risk rewriting.
-const MINIFY_JS = ['app.js', 'api.js', 'generator.js', 'motion.js', 'qr-engine.js', 'tools.js', 'vendor/qrcode.js'];
+const MINIFY_JS = ['app.js', 'api.js', 'generator.js', 'lang.js', 'motion.js', 'qr-engine.js', 'tools.js', 'vendor/qrcode.js'];
 function minifyAssets() {
   const dir = new URL('../public/assets/', import.meta.url);
   let saved = 0;
@@ -1161,17 +1164,15 @@ ${scripts(page, false)}`;
 
 /* ---------- write ---------- */
 const pages = [home(), ...GUIDE_PAGES.map(guide), pledgePage(), notFound()];
-for (const p of pages) {
+// English pages, then the same pages in every language that has a dictionary (site/i18n/<lang>.json).
+const LANG_PAGES = localize(pages, { OUT, BASE, ARTIFACT, ROOT });
+for (const p of [...pages, ...LANG_PAGES]) {
   const f = path.join(OUT, p.out);
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, p.html);
 }
 const today = new Date().toISOString().slice(0, 10);
-fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.filter(p => p.priority).map(p => `  <url><loc>${p.page === '' ? BASE + '/' : abs(p.page)}</loc><lastmod>${today}</lastmod><priority>${p.priority}</priority></url>`).join('\n')}
-</urlset>
-`);
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), sitemap(pages, { BASE, ROOT, today, abs }));
 fs.writeFileSync(path.join(OUT, 'robots.txt'), `User-agent: *
 Allow: /
 Disallow: /api/
@@ -1200,6 +1201,7 @@ ${PACKS.map(p => `- ${p.name}: ${p.credits} dynamic codes for ${money(p.price)} 
 ${GUIDES.map(g => `- [${g.nav}](${abs(g.slug)})`).join('\n')}
 `);
 fs.copyFileSync(path.join(ROOT, 'site/og.png'), path.join(OUT, 'og.png'));
-if (ARTIFACT) fs.cpSync(path.join(ROOT, 'public/assets'), path.join(OUT, 'assets'), { recursive: true });
+// the sample's own language files were just written; production's copies must not overwrite them
+if (ARTIFACT) fs.cpSync(path.join(ROOT, 'public/assets'), path.join(OUT, 'assets'), { recursive: true, filter: src => !src.includes(path.join('assets', 'i18n')) });
 fs.writeFileSync(path.join(OUT, 'favicon.svg'), favicon());
 console.log(`Built ${pages.length} pages into ${path.relative(ROOT, OUT)} for ${BASE}${ARTIFACT ? ' (artifact links)' : ''}`);

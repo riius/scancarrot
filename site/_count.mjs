@@ -1,0 +1,13 @@
+import fs from 'node:fs'; import path from 'node:path';
+import { strings } from '/home/claude/onceqr/site/i18n.mjs';
+const files = [];
+const walk = d => { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (f.endsWith('.html')) files.push(p); } };
+walk('/home/claude/onceqr/public');
+const all = new Map();
+for (const f of files) for (const s of strings(fs.readFileSync(f, 'utf8'))) all.set(s, (all.get(s) || 0) + 1);
+const words = [...all.keys()].reduce((n, s) => n + s.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length, 0);
+console.log('pages', files.length, 'unique strings', all.size, 'words', words);
+const shared = [...all].filter(([, n]) => n > 1);
+console.log('shared by 2+ pages', shared.length, 'words', shared.reduce((n, [s]) => n + s.split(/\s+/).length, 0));
+fs.writeFileSync('/tmp/strings-en.json', JSON.stringify([...all.keys()], null, 1));
+console.log([...all.keys()].slice(0, 40).join('\n'));

@@ -91,8 +91,8 @@ code{font-family:var(--mono);font-size:.84em;background:var(--sheet);border:1px 
 /* Two-line headline: line 1 always on one row, sized from the column width; line 2 smaller with clear space above */
 .herotext h1{container-type:inline-size}
 .herotext h1 .h1a,.herotext h1 .h1b{display:block;white-space:nowrap}
-.herotext h1 .h1a{font-size:min(84px,15.2cqi)}
-.herotext h1 .h1b{font-size:max(20px,min(44px,8cqi));font-weight:700;letter-spacing:-.035em;line-height:1.05;margin-top:.6em;color:var(--ink)}
+.herotext h1 .h1a{--hl:1;font-size:calc(var(--hl) * min(84px,15.2cqi))}
+.herotext h1 .h1b{--hl:1;font-size:calc(var(--hl) * max(20px,min(44px,8cqi)));font-weight:700;letter-spacing:-.035em;line-height:1.05;margin-top:.6em;color:var(--ink)}
 .herolede{grid-column:2;padding-bottom:6px}
 .herolede p{margin:0;font-size:clamp(17px,1.35vw,19px);color:var(--mute)}
 .herolede b{color:var(--ink);font-weight:700}
@@ -416,7 +416,7 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 
 /* footer */
 .foot{background:var(--ink);color:#fff;padding:clamp(56px,7vw,96px) max(4vw,16px) 32px;overflow:hidden}
-.wordmark{margin:0 0 clamp(32px,4vw,56px);font:800 clamp(64px,14vw,212px)/.82 var(--sans);letter-spacing:-.065em;word-spacing:.16em;white-space:nowrap}
+.wordmark{--wl:1;margin:0 0 clamp(32px,4vw,56px);font:800 calc(var(--wl) * clamp(64px,14vw,212px))/.82 var(--sans);letter-spacing:-.065em;word-spacing:.16em;white-space:nowrap}
 .footcols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) minmax(0,.72fr);gap:32px;padding-top:28px;border-top:1px solid #33363c}
 .foot nav[aria-label="Resources"] ul{display:block;columns:2 160px;column-gap:30px}
 .foot nav[aria-label="Resources"] li{break-inside:avoid}
@@ -478,6 +478,10 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 @media(prefers-reduced-motion:reduce){.scanmove{animation:none;transform:translateX(84%)}}
 .footmark{display:flex;align-items:flex-end;gap:clamp(4px,.7vw,12px)}
 .footmark .wordmark{flex:none}
+/* Translated lines are longer than "Print once.", so the wordmark shrinks to keep the same width. */
+html:lang(es) .wordmark{--wl:.62}
+html:lang(pt) .wordmark{--wl:.59}
+html:lang(de) .wordmark{--wl:.67}
 .footcarrot{flex:none;position:relative;width:clamp(96px,10.5vw,158px);margin-bottom:clamp(22px,3vw,42px)}
 .fqs{position:absolute;inset:0;pointer-events:none}
 .fq{position:absolute;left:var(--x);top:var(--y);width:var(--s);aspect-ratio:1;display:block;pointer-events:auto;
@@ -677,6 +681,34 @@ details p{color:var(--mute);margin:-4px 0 22px;max-width:640px}
 /* Phones: the carrot stays beside "Print once."; wordmark and carrot scale together to the screen width. */
 @media(max-width:600px){
   .footmark{--wm:min(84px,calc((100vw - 40px) / 5.9));flex-direction:row;align-items:flex-end;gap:2px}
-  .footmark .wordmark{font-size:var(--wm)}
+  .footmark .wordmark{font-size:calc(var(--wm) * var(--wl))}
   .footmark .footcarrot,.footmark .footcarrot:has(.bigmark){width:calc(var(--wm) * .78);margin:0 0 calc(32px - var(--wm) * .12)}
 }
+
+/* Language menu in the header, and the one-line offer of the browser's language. */
+.langmenu{position:relative}
+.langmenu summary{list-style:none;display:flex;align-items:center;gap:6px;height:40px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--sheet);font:600 13px/1 var(--sans);color:var(--ink);cursor:pointer;user-select:none;transition:border-color var(--t1),background var(--t1)}
+.langmenu summary::-webkit-details-marker{display:none}
+.langmenu summary svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7}
+.langmenu summary:hover{border-color:var(--ink)}
+.langmenu[open] summary{background:var(--ink);border-color:var(--ink);color:#fff}
+.langmenu summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.langmenu ul{position:absolute;right:0;top:calc(100% + 8px);z-index:60;list-style:none;margin:0;padding:6px;min-width:168px;background:var(--sheet);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 8px -2px rgba(16,24,40,.06),0 16px 32px -8px rgba(16,24,40,.16)}
+.langmenu a{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:9px;color:var(--ink);text-decoration:none;font:500 15px/1.2 var(--sans)}
+.langmenu a:hover,.langmenu a:focus-visible{background:var(--soft)}
+.langmenu a[aria-current]{font-weight:700}
+.langmenu a[aria-current]::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--spot)}
+@media(max-width:600px){.langmenu summary{height:40px;padding:0 10px}.langmenu summary span{display:none}}
+.langoffer{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;padding:10px 20px;background:var(--spot-soft,#fff1e6);border-bottom:1px solid var(--line);font-size:15px}
+.langoffer p{margin:0;color:var(--ink)}
+.langoffer .linkbtn{font-size:14px}
+/* German and the other translations have longer words: let headings break at syllables instead of running off a phone screen. */
+html:not(:lang(en)) :is(h1,h2,h3,h4){hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+
+.langmenu summary::after{content:none}
+.langmenu{border-bottom:0}
+/* The translated headlines are longer than the English; scale line 1 so it keeps the English width. */
+html:lang(es) .herotext h1 .h1a{--hl:.87}
+html:lang(es) .herotext h1 .h1b{--hl:.91}
+html:lang(pt) .herotext h1 .h1a{--hl:.72}
+html:lang(de) .herotext h1 .h1a{--hl:.77}

@@ -1,0 +1,47 @@
+{
+"es": [
+"Web e impresión, con transparencia",
+"Vectorial, cualquier tamaño",
+"Vectorial, para imprentas",
+"Vectorial, Illustrator",
+"Correo y documentos",
+"Archivos web ligeros",
+"No compatible con este navegador",
+"Poco contraste entre el código y el fondo. Muchos teléfonos no podrán escanearlo.",
+"Código claro sobre fondo oscuro (invertido). Algunos escáneres antiguos no leen códigos invertidos.",
+"No se pudo cargar la imagen",
+"Avery 22806 / 94107: cuadradas de 2\", 12 por hoja",
+"Avery 94106: cuadradas de 1,5\", 20 por hoja",
+"Este navegador no puede crear archivos WebP. Prueba con Chrome, Edge o Firefox."
+],
+"pt": [
+"Web e impressão, com transparência",
+"Vetorial, qualquer tamanho",
+"Vetorial, para gráficas",
+"Vetorial, Illustrator",
+"E-mail e documentos",
+"Arquivos leves para web",
+"Não suportado neste navegador",
+"Pouco contraste entre o código e o fundo. Muitos celulares não vão conseguir ler.",
+"Código claro em fundo escuro (invertido). Alguns leitores antigos não leem códigos invertidos.",
+"Não foi possível carregar a imagem",
+"Avery 22806 / 94107: quadradas de 2\", 12 por folha",
+"Avery 94106: quadradas de 1,5\", 20 por folha",
+"Este navegador não consegue criar arquivos WebP. Tente o Chrome, o Edge ou o Firefox."
+],
+"de": [
+"Web & Druck, mit Transparenz",
+"Vektor, jede Größe",
+"Vektor, für Druckereien",
+"Vektor, Illustrator",
+"E-Mail & Dokumente",
+"Kleine Webdateien",
+"In diesem Browser nicht unterstützt",
+"Wenig Kontrast zwischen Code und Hintergrund. Viele Handys können ihn nicht scannen.",
+"Heller Code auf dunklem Hintergrund (invertiert). Manche ältere Scanner lesen keine invertierten Codes.",
+"Bild konnte nicht geladen werden",
+"Avery 22806 / 94107: 2\" quadratisch, 12 pro Bogen",
+"Avery 94106: 1,5\" quadratisch, 20 pro Bogen",
+"Dieser Browser kann keine WebP-Dateien erstellen. Versuchen Sie Chrome, Edge oder Firefox."
+]
+}
