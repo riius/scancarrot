@@ -378,6 +378,49 @@ const appLd = {
 };
 const crumbs = (page, label) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: NAME, item: BASE + '/' }, { '@type': 'ListItem', position: 2, name: label, item: abs(page) }] });
 
+/* Price comparison. Every competitor figure comes from that company's own pricing page (checked
+   December 2026); update COMPETITORS and CHECKED together when prices change. */
+const CHECKED = 'December 2026';
+const COMPETITORS = [
+  ['QR TIGER', '$7 a month', 'Subscription, paid monthly or yearly'],
+  ['Uniqode', '$9 a month', 'Subscription, billed yearly'],
+  ['Bitly', '$10 a month', 'Subscription, yearly plan only'],
+  ['Flowcode', '$25 a month', 'Subscription, billed yearly'],
+  ['QR Code Generator PRO', 'Priced in euros', 'Subscription after a 14-day trial']
+];
+function compare(page) {
+  const ours = money(main.price), monthly = 7, months = 36, theirs = monthly * months;
+  const save = theirs - main.price / 100, pct = Math.round(save / theirs * 100);
+  const w = Math.max(4, Math.round(main.price / 100 / theirs * 100));
+  const F = ['No subscription', 'Never switched off', 'No scan limits', 'Scan stats', 'Scheduled links', 'End dates and scan limits', 'PIN codes', 'Analytics tags', 'Brand kit', 'Folders and tags', 'Sticker sheets', 'Credit back on unused codes'];
+  return `<section id="compare" class="band compare" aria-labelledby="compareTitle">
+    <div class="wrap">
+      <div class="sechead"><h2 id="compareTitle">Other QR tools send a bill every month. We don't.</h2><p class="lede">Most dynamic QR codes are rented by the month. Ours are bought once, and they keep working with nothing to renew.</p></div>
+      <div class="cmpgrid">
+        <div class="cmpcost">
+          <h3>Three years of ${main.credits} dynamic codes</h3>
+          <div class="cbar ours"><div class="crow"><b>ScanCarrot</b><b class="camt">${ours}</b></div><span class="ctrack"><span style="--w:${w}%"></span></span><p>Paid once.</p></div>
+          <div class="cbar"><div class="crow"><b>QR TIGER Regular</b><b class="camt">$${theirs}</b></div><span class="ctrack"><span style="--w:100%"></span></span><p>$${monthly} a month for ${months} months.</p></div>
+          <div class="csave"><span>You keep</span><b>$${save}</b></div>
+          <p class="hint">About ${pct}% less in this example. Their yearly billing costs less per month, but it still renews every year.</p>
+        </div>
+        <div class="cmptable">
+          <table>
+            <caption class="vh">Starting prices for dynamic QR codes</caption>
+            <thead><tr><th scope="col">Platform</th><th scope="col">Starting price</th><th scope="col">How you pay</th></tr></thead>
+            <tbody>
+              <tr class="ours"><th scope="row">ScanCarrot</th><td>${ours} for ${main.credits} codes</td><td>Once. Codes never expire.</td></tr>
+              ${COMPETITORS.map(([n, p, m]) => `<tr><th scope="row">${esc(n)}</th><td>${esc(p)}</td><td>${esc(m)}</td></tr>`).join('')}
+            </tbody>
+          </table>
+          <p class="hint">Starting plans from each company's own pricing page, checked ${CHECKED}. Plans change, so check before you buy. QRCode Monkey makes free static codes, and its dynamic codes are sold as QR Code Generator PRO. Product names belong to their owners.</p>
+        </div>
+      </div>
+      <ul class="cfeat" aria-label="Included with every pack">${F.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+    </div>
+  </section>`;
+}
+
 function pledgeBand(page) {
   return `<section class="band pledgeband" aria-labelledby="pledgeTitle">
     <div class="wrap pledgegrid">
@@ -444,6 +487,7 @@ function home() {
 
   ${places(page)}
   ${pricing(page)}
+  ${compare(page)}
   ${pledgeBand(page)}
   ${faq(HOME_FAQ)}
 </div>
