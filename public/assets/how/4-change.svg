@@ -1,35 +1,94 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="One printed QR code pointing at a new link, updated instantly">
-<defs>
-  <filter id="lift" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#1d2128" flood-opacity=".09"/></filter>
-  <filter id="lift2" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#1d2128" flood-opacity=".11"/></filter>
-  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>
-  <filter id="glow" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
-  <linearGradient id="sheet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#f3f4f6"/></linearGradient>
-  <linearGradient id="side" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceef1"/><stop offset="1" stop-color="#dcdfe4"/></linearGradient>
-  <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f47b2a"/><stop offset="1" stop-color="#ffb27f" stop-opacity=".55"/></linearGradient>
-  <linearGradient id="barLo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb27f"/><stop offset="1" stop-color="#ffb27f" stop-opacity=".25"/></linearGradient>
-  <linearGradient id="phone" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a404b"/><stop offset="1" stop-color="#14171c"/></linearGradient>
-  <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfc"/><stop offset="1" stop-color="#eef0f3"/></linearGradient>
-  <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f47b2a" stop-opacity="0"/><stop offset=".2" stop-color="#f47b2a" stop-opacity=".9"/><stop offset=".8" stop-color="#f47b2a" stop-opacity=".9"/><stop offset="1" stop-color="#f47b2a" stop-opacity="0"/></linearGradient>
-  <radialGradient id="ring" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#f47b2a" stop-opacity=".16"/><stop offset="1" stop-color="#f47b2a" stop-opacity="0"/></radialGradient>
-</defs><rect width="800" height="500" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 260 190"><defs>
+      <g id="qr-code">
+        <!-- Top-Left Finder -->
+        <rect x="0" y="0" width="28" height="28" rx="4" fill="none" stroke="#1e293b" stroke-width="5"/>
+        <rect x="8" y="8" width="12" height="12" rx="2" fill="#1e293b"/>
+        <!-- Top-Right Finder -->
+        <rect x="62" y="0" width="28" height="28" rx="4" fill="none" stroke="#1e293b" stroke-width="5"/>
+        <rect x="70" y="8" width="12" height="12" rx="2" fill="#1e293b"/>
+        <!-- Bottom-Left Finder -->
+        <rect x="0" y="62" width="28" height="28" rx="4" fill="none" stroke="#1e293b" stroke-width="5"/>
+        <rect x="8" y="70" width="12" height="12" rx="2" fill="#1e293b"/>
+        <!-- Data Modules -->
+        <rect x="38" y="2" width="6" height="6" rx="1" fill="#1e293b"/>
+        <rect x="48" y="2" width="6" height="12" rx="1" fill="#1e293b"/>
+        <rect x="38" y="14" width="6" height="12" rx="1" fill="#1e293b"/>
+        <rect x="48" y="20" width="6" height="6" rx="1" fill="#1e293b"/>
+        <rect x="2" y="38" width="12" height="6" rx="1" fill="#1e293b"/>
+        <rect x="20" y="38" width="6" height="14" rx="1" fill="#1e293b"/>
+        <rect x="2" y="48" width="6" height="6" rx="1" fill="#1e293b"/>
+        <rect x="34" y="34" width="14" height="6" rx="1" fill="#1e293b"/>
+        <rect x="54" y="34" width="6" height="14" rx="1" fill="#1e293b"/>
+        <rect x="34" y="46" width="6" height="12" rx="1" fill="#1e293b"/>
+        <rect x="44" y="46" width="6" height="6" rx="1" fill="#1e293b"/>
+        <rect x="66" y="38" width="12" height="6" rx="1" fill="#1e293b"/>
+        <rect x="84" y="38" width="6" height="16" rx="1" fill="#1e293b"/>
+        <rect x="66" y="48" width="6" height="6" rx="1" fill="#1e293b"/>
+        <rect x="38" y="64" width="6" height="12" rx="1" fill="#1e293b"/>
+        <rect x="48" y="64" width="12" height="6" rx="1" fill="#1e293b"/>
+        <rect x="38" y="82" width="14" height="6" rx="1" fill="#1e293b"/>
+        <rect x="58" y="76" width="6" height="12" rx="1" fill="#1e293b"/>
+        <rect x="68" y="64" width="10" height="10" rx="2" fill="#1e293b"/>
+        <rect x="82" y="64" width="8" height="6" rx="1" fill="#1e293b"/>
+        <rect x="70" y="80" width="20" height="8" rx="1" fill="#1e293b"/>
+      </g>
+    </defs>
+            <!-- Subtle ground shadow -->
+            <ellipse cx="130" cy="166" rx="92" ry="8" fill="#cbd5e1" opacity="0.45" />
 
-  <ellipse cx="418" cy="398" rx="210" ry="12" fill="#1d2128" opacity="0.07" filter="url(#soft)"/>
-  <g filter="url(#lift2)"><rect x="206" y="96" width="424" height="266" rx="16" fill="#ffffff" stroke="#c3c8d0" stroke-width="1.5"/></g>
-  <path d="M206 128V112a16 16 0 0 1 16 -16h392a16 16 0 0 1 16 16v16Z" fill="#f4f5f7"/>
-  <line x1="206" y1="128" x2="630" y2="128" stroke="#e9ebef" stroke-width="1.4"/>
-  <circle cx="226" cy="112" r="4.5" fill="#c3c8d0"/><circle cx="242" cy="112" r="4.5" fill="#c3c8d0"/><circle cx="258" cy="112" r="4.5" fill="#c3c8d0"/>
-  <rect x="232" y="154" width="116" height="116" rx="10" fill="#ffffff" stroke="#e9ebef" stroke-width="1.4"/>
-  <path d="M238 160h25.1v3.59h-25.1zM277.45 160h3.59v3.59h-3.59zM284.62 160h10.76v3.59h-10.76zM298.97 160h10.76v3.59h-10.76zM316.9 160h25.1v3.59h-25.1zM238 163.59h3.59v3.59h-3.59zM259.52 163.59h3.59v3.59h-3.59zM284.62 163.59h17.93v3.59h-17.93zM309.72 163.59h3.59v3.59h-3.59zM316.9 163.59h3.59v3.59h-3.59zM338.41 163.59h3.59v3.59h-3.59zM238 167.17h3.59v3.59h-3.59zM245.17 167.17h10.76v3.59h-10.76zM259.52 167.17h3.59v3.59h-3.59zM266.69 167.17h7.17v3.59h-7.17zM277.45 167.17h10.76v3.59h-10.76zM291.79 167.17h3.59v3.59h-3.59zM309.72 167.17h3.59v3.59h-3.59zM316.9 167.17h3.59v3.59h-3.59zM324.07 167.17h10.76v3.59h-10.76zM338.41 167.17h3.59v3.59h-3.59zM238 170.76h3.59v3.59h-3.59zM245.17 170.76h10.76v3.59h-10.76zM259.52 170.76h3.59v3.59h-3.59zM266.69 170.76h7.17v3.59h-7.17zM277.45 170.76h3.59v3.59h-3.59zM288.21 170.76h7.17v3.59h-7.17zM298.97 170.76h3.59v3.59h-3.59zM306.14 170.76h3.59v3.59h-3.59zM316.9 170.76h3.59v3.59h-3.59zM324.07 170.76h10.76v3.59h-10.76zM338.41 170.76h3.59v3.59h-3.59zM238 174.34h3.59v3.59h-3.59zM245.17 174.34h10.76v3.59h-10.76zM259.52 174.34h3.59v3.59h-3.59zM266.69 174.34h3.59v3.59h-3.59zM281.03 174.34h3.59v3.59h-3.59zM291.79 174.34h7.17v3.59h-7.17zM306.14 174.34h7.17v3.59h-7.17zM316.9 174.34h3.59v3.59h-3.59zM324.07 174.34h10.76v3.59h-10.76zM338.41 174.34h3.59v3.59h-3.59zM238 177.93h3.59v3.59h-3.59zM259.52 177.93h3.59v3.59h-3.59zM266.69 177.93h10.76v3.59h-10.76zM309.72 177.93h3.59v3.59h-3.59zM316.9 177.93h3.59v3.59h-3.59zM338.41 177.93h3.59v3.59h-3.59zM238 181.52h25.1v3.59h-25.1zM266.69 181.52h3.59v3.59h-3.59zM273.86 181.52h3.59v3.59h-3.59zM281.03 181.52h3.59v3.59h-3.59zM288.21 181.52h3.59v3.59h-3.59zM295.38 181.52h3.59v3.59h-3.59zM302.55 181.52h3.59v3.59h-3.59zM309.72 181.52h3.59v3.59h-3.59zM316.9 181.52h25.1v3.59h-25.1zM266.69 185.1h3.59v3.59h-3.59zM277.45 185.1h7.17v3.59h-7.17zM288.21 185.1h3.59v3.59h-3.59zM295.38 185.1h3.59v3.59h-3.59zM302.55 185.1h10.76v3.59h-10.76zM238 188.69h3.59v3.59h-3.59zM245.17 188.69h17.93v3.59h-17.93zM270.28 188.69h3.59v3.59h-3.59zM277.45 188.69h7.17v3.59h-7.17zM295.38 188.69h14.34v3.59h-14.34zM316.9 188.69h17.93v3.59h-17.93zM241.59 192.28h7.17v3.59h-7.17zM252.34 192.28h7.17v3.59h-7.17zM263.1 192.28h3.59v3.59h-3.59zM270.28 192.28h3.59v3.59h-3.59zM281.03 192.28h14.34v3.59h-14.34zM298.97 192.28h3.59v3.59h-3.59zM306.14 192.28h21.52v3.59h-21.52zM338.41 192.28h3.59v3.59h-3.59zM238 195.86h3.59v3.59h-3.59zM248.76 195.86h14.34v3.59h-14.34zM270.28 195.86h3.59v3.59h-3.59zM281.03 195.86h17.93v3.59h-17.93zM302.55 195.86h3.59v3.59h-3.59zM309.72 195.86h7.17v3.59h-7.17zM238 199.45h7.17v3.59h-7.17zM248.76 199.45h7.17v3.59h-7.17zM266.69 199.45h7.17v3.59h-7.17zM284.62 199.45h3.59v3.59h-3.59zM291.79 199.45h3.59v3.59h-3.59zM306.14 199.45h3.59v3.59h-3.59zM316.9 199.45h7.17v3.59h-7.17zM327.66 199.45h3.59v3.59h-3.59zM334.83 199.45h3.59v3.59h-3.59zM238 203.03h7.17v3.59h-7.17zM252.34 203.03h3.59v3.59h-3.59zM259.52 203.03h10.76v3.59h-10.76zM277.45 203.03h7.17v3.59h-7.17zM288.21 203.03h7.17v3.59h-7.17zM298.97 203.03h3.59v3.59h-3.59zM327.66 203.03h7.17v3.59h-7.17zM241.59 206.62h3.59v3.59h-3.59zM252.34 206.62h7.17v3.59h-7.17zM263.1 206.62h3.59v3.59h-3.59zM270.28 206.62h14.34v3.59h-14.34zM291.79 206.62h7.17v3.59h-7.17zM302.55 206.62h25.1v3.59h-25.1zM338.41 206.62h3.59v3.59h-3.59zM245.17 210.21h28.69v3.59h-28.69zM281.03 210.21h3.59v3.59h-3.59zM298.97 210.21h7.17v3.59h-7.17zM313.31 210.21h3.59v3.59h-3.59zM320.48 210.21h14.34v3.59h-14.34zM238 213.79h3.59v3.59h-3.59zM248.76 213.79h3.59v3.59h-3.59zM255.93 213.79h3.59v3.59h-3.59zM266.69 213.79h7.17v3.59h-7.17zM281.03 213.79h3.59v3.59h-3.59zM288.21 213.79h3.59v3.59h-3.59zM295.38 213.79h3.59v3.59h-3.59zM302.55 213.79h10.76v3.59h-10.76zM324.07 213.79h3.59v3.59h-3.59zM334.83 213.79h3.59v3.59h-3.59zM241.59 217.38h7.17v3.59h-7.17zM255.93 217.38h7.17v3.59h-7.17zM270.28 217.38h3.59v3.59h-3.59zM277.45 217.38h3.59v3.59h-3.59zM295.38 217.38h7.17v3.59h-7.17zM306.14 217.38h3.59v3.59h-3.59zM327.66 217.38h7.17v3.59h-7.17zM238 220.97h14.34v3.59h-14.34zM255.93 220.97h3.59v3.59h-3.59zM266.69 220.97h10.76v3.59h-10.76zM281.03 220.97h14.34v3.59h-14.34zM302.55 220.97h7.17v3.59h-7.17zM316.9 220.97h10.76v3.59h-10.76zM331.24 220.97h3.59v3.59h-3.59zM338.41 220.97h3.59v3.59h-3.59zM238 224.55h3.59v3.59h-3.59zM245.17 224.55h3.59v3.59h-3.59zM252.34 224.55h14.34v3.59h-14.34zM270.28 224.55h3.59v3.59h-3.59zM281.03 224.55h17.93v3.59h-17.93zM302.55 224.55h3.59v3.59h-3.59zM313.31 224.55h3.59v3.59h-3.59zM320.48 224.55h3.59v3.59h-3.59zM331.24 224.55h3.59v3.59h-3.59zM238 228.14h3.59v3.59h-3.59zM245.17 228.14h3.59v3.59h-3.59zM252.34 228.14h3.59v3.59h-3.59zM266.69 228.14h7.17v3.59h-7.17zM284.62 228.14h3.59v3.59h-3.59zM291.79 228.14h3.59v3.59h-3.59zM309.72 228.14h10.76v3.59h-10.76zM324.07 228.14h3.59v3.59h-3.59zM334.83 228.14h3.59v3.59h-3.59zM238 231.72h3.59v3.59h-3.59zM252.34 231.72h17.93v3.59h-17.93zM288.21 231.72h7.17v3.59h-7.17zM309.72 231.72h17.93v3.59h-17.93zM331.24 231.72h10.76v3.59h-10.76zM266.69 235.31h3.59v3.59h-3.59zM273.86 235.31h3.59v3.59h-3.59zM281.03 235.31h3.59v3.59h-3.59zM291.79 235.31h21.52v3.59h-21.52zM324.07 235.31h17.93v3.59h-17.93zM238 238.9h25.1v3.59h-25.1zM273.86 238.9h3.59v3.59h-3.59zM302.55 238.9h10.76v3.59h-10.76zM316.9 238.9h3.59v3.59h-3.59zM324.07 238.9h10.76v3.59h-10.76zM238 242.48h3.59v3.59h-3.59zM259.52 242.48h3.59v3.59h-3.59zM266.69 242.48h7.17v3.59h-7.17zM281.03 242.48h3.59v3.59h-3.59zM288.21 242.48h3.59v3.59h-3.59zM295.38 242.48h3.59v3.59h-3.59zM302.55 242.48h10.76v3.59h-10.76zM324.07 242.48h3.59v3.59h-3.59zM334.83 242.48h7.17v3.59h-7.17zM238 246.07h3.59v3.59h-3.59zM245.17 246.07h10.76v3.59h-10.76zM259.52 246.07h3.59v3.59h-3.59zM266.69 246.07h10.76v3.59h-10.76zM298.97 246.07h3.59v3.59h-3.59zM309.72 246.07h17.93v3.59h-17.93zM331.24 246.07h3.59v3.59h-3.59zM338.41 246.07h3.59v3.59h-3.59zM238 249.66h3.59v3.59h-3.59zM245.17 249.66h10.76v3.59h-10.76zM259.52 249.66h3.59v3.59h-3.59zM266.69 249.66h7.17v3.59h-7.17zM277.45 249.66h7.17v3.59h-7.17zM288.21 249.66h7.17v3.59h-7.17zM306.14 249.66h7.17v3.59h-7.17zM327.66 249.66h7.17v3.59h-7.17zM238 253.24h3.59v3.59h-3.59zM245.17 253.24h10.76v3.59h-10.76zM259.52 253.24h3.59v3.59h-3.59zM266.69 253.24h3.59v3.59h-3.59zM273.86 253.24h3.59v3.59h-3.59zM288.21 253.24h14.34v3.59h-14.34zM306.14 253.24h7.17v3.59h-7.17zM316.9 253.24h21.52v3.59h-21.52zM238 256.83h3.59v3.59h-3.59zM259.52 256.83h3.59v3.59h-3.59zM270.28 256.83h3.59v3.59h-3.59zM281.03 256.83h7.17v3.59h-7.17zM291.79 256.83h3.59v3.59h-3.59zM302.55 256.83h3.59v3.59h-3.59zM309.72 256.83h7.17v3.59h-7.17zM320.48 256.83h3.59v3.59h-3.59zM327.66 256.83h3.59v3.59h-3.59zM334.83 256.83h3.59v3.59h-3.59zM238 260.41h25.1v3.59h-25.1zM266.69 260.41h10.76v3.59h-10.76zM281.03 260.41h3.59v3.59h-3.59zM295.38 260.41h3.59v3.59h-3.59zM306.14 260.41h3.59v3.59h-3.59zM313.31 260.41h7.17v3.59h-7.17zM324.07 260.41h10.76v3.59h-10.76z" fill="#1d2128"/>
-  <rect x="234" y="290" width="92" height="7" rx="3.5" fill="#e9ebef"/><rect x="234" y="303" width="64" height="7" rx="3.5" fill="#e9ebef"/>
-  <path d="M352 212C382 212, 374 167, 404 167" fill="none" stroke="#f47b2a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 8" /><path transform="translate(406 167) rotate(0)" d="M-9 -6L0 0L-9 6" fill="none" stroke="#f47b2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M352 212C382 212, 374 221, 404 221" fill="none" stroke="#f47b2a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 8" /><path transform="translate(406 221) rotate(0)" d="M-9 -6L0 0L-9 6" fill="none" stroke="#f47b2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M352 212C382 212, 374 275, 404 275" fill="none" stroke="#f47b2a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="1 8" /><path transform="translate(406 275) rotate(0)" d="M-9 -6L0 0L-9 6" fill="none" stroke="#f47b2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="414" y="150" width="166" height="34" rx="17" fill="#fff1e7" stroke="#f47b2a" stroke-width="1.8"/><circle cx="432" cy="167" r="4" fill="#f47b2a"/><text x="446" y="172" font-family="'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="600" fill="#1d2128" text-anchor="start" letter-spacing="-0.2">/lunch-menu</text><rect x="414" y="204" width="166" height="34" rx="17" fill="#ffffff" stroke="#c3c8d0" stroke-width="1.4"/><circle cx="432" cy="221" r="4" fill="none" stroke="#c3c8d0" stroke-width="1.6"/><text x="446" y="226" font-family="'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="500" fill="#5d6470" text-anchor="start" letter-spacing="-0.2">/new-offer</text><rect x="414" y="258" width="166" height="34" rx="17" fill="#ffffff" stroke="#c3c8d0" stroke-width="1.4"/><circle cx="432" cy="275" r="4" fill="none" stroke="#c3c8d0" stroke-width="1.6"/><text x="446" y="280" font-family="'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="500" fill="#5d6470" text-anchor="start" letter-spacing="-0.2">/summer-specials</text>
-  <!-- the swap: newest link loops to the top -->
-  <path d="M590 275C618 262 620 192 594 171" fill="none" stroke="#f47b2a" stroke-width="2.4" stroke-linecap="round"/><path transform="translate(592 169) rotate(210)" d="M-9 -6L0 0L-9 6" fill="none" stroke="#f47b2a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- refresh mark -->
-  <g transform="translate(626 84)" fill="none" stroke="#f47b2a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M-10 -2a11 11 0 0 1 19 -6"/><path d="M10 -14v7h-7"/><path d="M10 2a11 11 0 0 1 -19 6"/><path d="M-10 14v-7h7"/>
-  </g>
-  <g filter="url(#lift)"><rect x="452" y="330" width="168" height="42" rx="21" fill="#fff1e7" stroke="#f47b2a" stroke-width="1.4"/></g><path d="M474 351l5 -12l5 12l-5 4z" fill="#f47b2a" opacity="0"/><path transform="translate(478 351) scale(1)" d="M0 -7C1 -2 2 -1 7 0C2 1 1 2 0 7C-1 2 -2 1 -7 0C-2 -1 -1 -2 0 -7z" fill="#f47b2a" opacity=".85"/><text x="494" y="356.5" font-family="'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="15" font-weight="600" fill="#1d2128" text-anchor="start" letter-spacing="-0.2">Instant update</text>
-  <g transform="translate(630 320) rotate(0) scale(0.85)" stroke="#f47b2a" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M0 0l-4 -14M10 3l8 -11M16 14l13 -3"/></g>
-  
-</svg>
+            <!-- Dashboard Window -->
+            <g transform="translate(26, 34)">
+              <rect x="0" y="0" width="208" height="122" rx="12" fill="#ffffff" stroke="#0b1a2e" stroke-width="2.5" />
+              <!-- Window Header -->
+              <path d="M 0 12 A 12 12 0 0 1 12 0 H 196 A 12 12 0 0 1 208 12 V 24 H 0 Z" fill="#0b1a2e" />
+              <circle cx="14" cy="12" r="3.5" fill="#f4ca64" />
+              <circle cx="26" cy="12" r="3.5" fill="#38bdf8" />
+              <circle cx="38" cy="12" r="3.5" fill="#cbd5e1" />
+
+              <!-- Static Printed QR Code on Left -->
+              <rect x="14" y="42" width="54" height="54" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+              <g transform="translate(21, 49) scale(0.44)">
+                <use href="#qr-code" xlink:href="#qr-code"/>
+              </g>
+
+              <!-- Dashed Dynamic Routing Lines -->
+              <g fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3" stroke-linecap="round">
+                <path d="M 68 69 Q 88 69 92 46 H 100" />
+                <path d="M 68 69 H 100" />
+                <path d="M 68 69 Q 88 69 92 92 H 100" />
+              </g>
+
+              <!-- Destination Route Pills -->
+              <!-- Active Pill: /lunch-menu -->
+              <g transform="translate(102, 34)">
+                <rect x="0" y="0" width="92" height="22" rx="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+                <circle cx="11" cy="11" r="3.5" fill="#0284c7" />
+                <text x="20" y="14.5" text-anchor="start" fill="#0b1a2e" font-family="system-ui, sans-serif" font-weight="700" font-size="9">/lunch-menu</text>
+              </g>
+              <!-- Inactive Pill: /new-offer -->
+              <g transform="translate(102, 60)">
+                <rect x="0" y="0" width="92" height="22" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                <circle cx="11" cy="11" r="3.5" fill="#f4ca64" />
+                <text x="20" y="14.5" text-anchor="start" fill="#475569" font-family="system-ui, sans-serif" font-weight="600" font-size="9">/new-offer</text>
+              </g>
+              <!-- Inactive Pill: /summer-specials -->
+              <g transform="translate(102, 86)">
+                <rect x="0" y="0" width="92" height="22" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                <circle cx="11" cy="11" r="3.5" fill="#94a3b8" />
+                <text x="20" y="14.5" text-anchor="start" fill="#475569" font-family="system-ui, sans-serif" font-weight="600" font-size="9">/summer-specials</text>
+              </g>
+            </g>
+
+            <!-- Refresh Sync Badge (Top-Right) -->
+            <g transform="translate(216, 20)">
+              <circle cx="14" cy="14" r="14" fill="#38bdf8" stroke="#0b1a2e" stroke-width="2" />
+              <path d="M 9 12 A 6 6 0 0 1 19 10" fill="none" stroke="#0b1a2e" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M 19 16 A 6 6 0 0 1 9 18" fill="none" stroke="#0b1a2e" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+
+            <!-- Floating "Instant Update" Pill (Bottom-Right) -->
+            <g transform="translate(118, 144)">
+              <rect x="0" y="0" width="110" height="28" rx="14" fill="#0b1a2e" stroke="#f4ca64" stroke-width="2" />
+              <text x="55" y="18" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-weight="700" font-size="11">Instant Update ✨</text>
+            </g>
+          </svg>

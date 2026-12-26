@@ -5,7 +5,7 @@
 @font-face{font-family:"IBM Plex Mono";src:url(fonts/plex-mono-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:"IBM Plex Mono";src:url(fonts/plex-mono-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
 :root{color-scheme:light;--carrot:#f47b2a;--bg:#f1f2f4;--sheet:#fff;--soft:#f6f7f8;--ink:#111214;--mute:#5d6169;--line:#dfe1e5;--line2:#cfd2d8;--spot:#f47b2a;--spot-ink:#f47b2a;--spot-soft:#fff1e8;--ok:#127a4b;--ok-soft:#e6f5ed;--warn:#8a5300;--bad:#c4271a;
- --ease:cubic-bezier(.2,.7,.1,1);--t1:.18s;--t2:.42s;--r:6px;
+ --ease:cubic-bezier(.2,.7,.1,1);--t1:.18s;--t2:.42s;--r:16px;
  --paper:0 1px 0 rgba(17,18,20,.04),0 1px 2px rgba(17,18,20,.05),0 12px 30px -12px rgba(17,18,20,.14);
  --lift:0 2px 0 rgba(17,18,20,.04),0 18px 44px -14px rgba(17,18,20,.22);
  --sans:"Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
@@ -754,3 +754,8 @@ html:lang(de) .herotext h1 .h1a{--hl:.77}
 /* The safety, privacy and speed cards sit under the feature tabs, on the white band. */
 .trustgrid.infeat{margin-top:16px}
 .benefits .tcard{background:var(--bg)}
+/* One corner radius for every card and panel (16px, the How it works and Built for shops cards).
+   Small controls inside a card keep their tighter corners. */
+.controls,.preview,.benpanels,.benlabel,.tcard,.step,.drawerbox,.modalbox,.locked,.done,.cmpcost,.cmptable{border-radius:var(--r)}
+/* The step pictures are 260x190 drawings: show them whole instead of cropping to the frame. */
+.step .art img{object-fit:contain;padding:8px 6px 0}
