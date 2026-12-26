@@ -1,0 +1,11 @@
+{
+"es": [
+"Un código QR es un código de barras cuadrado que puede leer la cámara de cualquier teléfono. Contiene una dirección web, los datos de un Wi-Fi, una tarjeta de contacto o un mensaje corto, así que un escaneo lleva a la persona directamente allí, sin escribir nada ni instalar ninguna app. Un código estático guarda ese contenido en el propio patrón, mientras que uno dinámico guarda un enlace corto que puedes redirigir más adelante."
+],
+"pt": [
+"Um QR code é um código de barras quadrado que a câmera de qualquer celular consegue ler. Ele guarda um endereço web, os dados de um Wi-Fi, um cartão de contato ou uma mensagem curta, então uma leitura leva a pessoa direto até lá, sem digitar nada nem instalar app. Um código estático guarda esse conteúdo no próprio desenho, enquanto um dinâmico guarda um link curto que você pode apontar para outro lugar depois."
+],
+"de": [
+"Ein QR-Code ist ein quadratischer Barcode, den jede Handykamera lesen kann. Er enthält eine Webadresse, WLAN-Zugangsdaten, eine Kontaktkarte oder eine kurze Nachricht, sodass ein Scan direkt dorthin führt, ohne Tippen und ohne App. Ein statischer Code speichert den Inhalt im Muster selbst, ein dynamischer Code einen Kurzlink, den Sie später auf ein neues Ziel umleiten können."
+]
+}

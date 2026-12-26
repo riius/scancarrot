@@ -90,6 +90,7 @@ const GUIDES = [
   { slug: 'qr/business-card-qr-code', nav: 'Business card QR codes' }
 ];
 const HOME_FAQ = [
+  ['What is a QR code?', 'A QR code is a square barcode that any phone camera can read. It holds a web address, Wi-Fi login, contact card or short message, so one scan takes someone straight there with nothing to type and no app to install. A static code keeps that content in the pattern itself, while a dynamic code holds a short link you can point somewhere new later.'],
   ['What is the difference between static and dynamic QR codes?', 'A static code stores your content (a link, Wi-Fi details, a contact) directly in the pattern. It is free and works forever, but it cannot be edited or tracked. A dynamic code stores a short link to us, so you can change where it goes and see how often it is scanned.'],
   ['What does "never switched off" mean?', 'Once you create a dynamic code it keeps redirecting, with no monthly fee, expiry date or scan cap. It only stops if you delete it yourself or it is used for scams, malware or other illegal content. The Forever Pledge sets out every promise.'],
   ['Which file format should I download?', 'For print, send your printer the PDF, SVG or EPS. They are vector files, so they stay sharp at any size. Use PNG for websites and social media, JPG for Word documents and email, and WebP when you want the smallest file for a web page.'],
@@ -197,7 +198,7 @@ function footer(page) {
         <p class="mute">When you need a code you can edit after it is printed, you buy it once instead of paying every month. That is the whole idea, and the <a href="${href(page, 'pledge')}">Forever Pledge</a> puts it in writing.</p>
       </div>
       <nav aria-label="Resources"><p class="foothead">Resources</p><ul>${RESOURCES.map(g => `<li><a href="${href(page, g.slug)}"${g.slug === page ? ' aria-current="page"' : ''}>${esc(g.nav)}</a></li>`).join('')}</ul></nav>
-      <nav aria-label="Company"><p class="foothead">Company</p><ul><li><a href="${href(page, '#what')}">What is a QR code?</a></li><li><a href="${href(page, 'pledge')}">Forever Pledge</a></li><li><a href="${href(page, '#pricing')}">Pricing</a></li><li><a href="${href(page, '#faq')}">Questions</a></li><li><a href="${href(page, '#dashboard')}">Your dashboard</a></li>${ARTIFACT ? '' : `<li><a href="${page === '404' ? '/report' : '../'.repeat(page.split('/').length - 1) + 'report'}">Report a suspicious code</a></li>`}</ul></nav>
+      <nav aria-label="Company"><p class="foothead">Company</p><ul><li><a href="${href(page, 'qr/what-is-a-qr-code')}">What is a QR code?</a></li><li><a href="${href(page, 'pledge')}">Forever Pledge</a></li><li><a href="${href(page, '#pricing')}">Pricing</a></li><li><a href="${href(page, '#faq')}">Questions</a></li><li><a href="${href(page, '#dashboard')}">Your dashboard</a></li>${ARTIFACT ? '' : `<li><a href="${page === '404' ? '/report' : '../'.repeat(page.split('/').length - 1) + 'report'}">Report a suspicious code</a></li>`}</ul></nav>
     </div>
     <p class="mute small legal">© <span id="yr">2026</span> ${esc(NAME)}. No subscriptions, ever.</p>
   </div>
@@ -271,7 +272,7 @@ function whatIs(page) {
   </section>`;
 }
 
-function benefits(page) {
+function benefits(page, extra = '') {
   const T = [
     ['Unlimited and free', '<path d="M7.5 15.5a3.5 3.5 0 1 1 0-7c3.5 0 5.5 7 9 7a3.5 3.5 0 1 0 0-7c-3.5 0-5.5 7-9 7z"/>',
       'Make as many static codes as you want',
@@ -297,11 +298,12 @@ function benefits(page) {
     <div class="wrap">
       <div class="sechead"><h2 id="benTitle">A free QR code generator with no limits attached.</h2><p class="lede">Everything below is included from the first code you make. Pick a tab to see how it works.</p></div>
       <div class="bentabs">${tabs}<div class="benlist">${labels}</div><div class="benpanels">${panels}</div></div>
+      ${extra}
     </div>
   </section>`;
 }
 
-function trust(page) {
+function trust(page, only) {
   const C = [
     ['Safe', '<path d="M12 3l7.5 3v6c0 4.4-3.1 7.6-7.5 9-4.4-1.4-7.5-4.6-7.5-9V6z"/><path d="M9.2 12.2l2 2 3.6-3.8"/>',
       'Links are checked for scams and phishing, and anyone can report a code. Codes used for fraud or malware are taken down.'],
@@ -316,6 +318,7 @@ function trust(page) {
     ['Scalable', '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',
       'Unlimited static codes cost nothing, and dynamic codes come in packs you buy once, so printing more never raises a monthly bill.']
   ];
+  if (only) return `<ul class="trustgrid infeat">${C.filter(([t]) => only.includes(t)).map(([t, ic, d]) => `<li class="tcard"><h3><span class="tico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span>${esc(t)}</h3><p>${esc(d)}</p></li>`).join('')}</ul>`;
   return `<section class="band trust" aria-labelledby="trustTitle">
     <div class="wrap">
       <div class="sechead"><h2 id="trustTitle">Built for shops, not for billing departments.</h2><p class="lede">No contracts, no seats and no renewal dates. Just codes that keep working.</p></div>
@@ -462,33 +465,15 @@ function home() {
     ${generator()}
   </section>
 
-  <section class="band statement" aria-labelledby="stmtTitle">
-    <div class="wrap stmt">
-      <p class="stmtnum" aria-hidden="true">$0<span>/mo</span></p>
-      <div class="stmtcopy">
-        <h2 id="stmtTitle">Small businesses shouldn't rent a QR code.</h2>
-        <p>Most dynamic QR tools are subscriptions, often $5 to $50 or more a month, and some <a href="${href(page, 'qr/qr-code-stopped-working')}">switch printed codes off when a trial ends</a>. Here you buy codes once: ${main.credits} cost ${money(main.price)}${PACKS[1] ? `, ${PACKS[1].credits} cost ${money(PACKS[1].price)}` : ''}, and every one keeps working.</p>
-        <ul class="facts">
-          <li><b>6</b><span>file formats, including vector PDF, SVG and EPS for print shops</span></li>
-          <li><b>0</b><span>expiry dates, scan limits or ads in front of your customers</span></li>
-          <li><b>${FREE}</b><span>dynamic code free to try, no card needed</span></li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  ${whatIs(page)}
+  ${compare(page)}
 
   ${part('how.html')}
 
-  ${benefits(page)}
+  ${benefits(page, trust(page, ['Safe', 'Private', 'Fast']))}
 
-  ${trust(page)}
-
-  ${places(page)}
   ${pricing(page)}
-  ${compare(page)}
   ${pledgeBand(page)}
+  ${places(page)}
   ${faq(HOME_FAQ)}
 </div>
 ${part('dashboard.html')}

@@ -751,3 +751,6 @@ html:lang(de) .herotext h1 .h1a{--hl:.77}
   .cmptable td:nth-of-type(1){text-align:right;color:var(--ink);font-weight:600}
   .cmptable td:nth-of-type(2){grid-column:1/-1;font-size:14px}
 }
+/* The safety, privacy and speed cards sit under the feature tabs, on the white band. */
+.trustgrid.infeat{margin-top:16px}
+.benefits .tcard{background:var(--bg)}
