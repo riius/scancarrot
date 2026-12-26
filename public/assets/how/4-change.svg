@@ -41,7 +41,7 @@
               <rect x="0" y="0" width="208" height="122" rx="12" fill="#ffffff" stroke="#0b1a2e" stroke-width="2.5" />
               <!-- Window Header -->
               <path d="M 0 12 A 12 12 0 0 1 12 0 H 196 A 12 12 0 0 1 208 12 V 24 H 0 Z" fill="#0b1a2e" />
-              <circle cx="14" cy="12" r="3.5" fill="#f4ca64" />
+              <circle cx="14" cy="12" r="3.5" fill="#f47b2a" />
               <circle cx="26" cy="12" r="3.5" fill="#38bdf8" />
               <circle cx="38" cy="12" r="3.5" fill="#cbd5e1" />
 
@@ -68,7 +68,7 @@
               <!-- Inactive Pill: /new-offer -->
               <g transform="translate(102, 60)">
                 <rect x="0" y="0" width="92" height="22" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
-                <circle cx="11" cy="11" r="3.5" fill="#f4ca64" />
+                <circle cx="11" cy="11" r="3.5" fill="#f47b2a" />
                 <text x="20" y="14.5" text-anchor="start" fill="#475569" font-family="system-ui, sans-serif" font-weight="600" font-size="9">/new-offer</text>
               </g>
               <!-- Inactive Pill: /summer-specials -->
@@ -88,7 +88,7 @@
 
             <!-- Floating "Instant Update" Pill (Bottom-Right) -->
             <g transform="translate(118, 144)">
-              <rect x="0" y="0" width="110" height="28" rx="14" fill="#0b1a2e" stroke="#f4ca64" stroke-width="2" />
-              <text x="55" y="18" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-weight="700" font-size="11">Instant Update ✨</text>
+              <rect x="-12" y="-1" width="134" height="30" rx="15" fill="#0b1a2e" />
+              <text x="55" y="18.5" text-anchor="middle" fill="#ffffff" font-family="system-ui, sans-serif" font-weight="700" font-size="11">Instant Update ✨</text>
             </g>
           </svg>
